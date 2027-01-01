@@ -238,3 +238,6 @@ button.who.vacant{color:#085246;border-color:#7d9b7c}
   #board[data-view="play"] nav .circle{width:37px}
   body.phone #board[data-view="play"] #exitRound{display:none}
 }
+#about{position:absolute;left:50%;translate:-50%;pointer-events:auto;text-decoration:none}
+#about:hover{text-decoration:underline}
+@container(max-width:360px){.lowernav .plain{font-size:.88rem}}

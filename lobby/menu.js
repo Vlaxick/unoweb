@@ -311,6 +311,10 @@ function roomControls(){
     '<button class="secondary" data-do="quit">Вийти з кімнати</button>'
 }
 profileButton()
+$('about').onclick=e=>{
+  if(document.body.classList.contains('phone'))e.currentTarget.search='?phone'
+  else e.currentTarget.search=''
+}
 display('home')
 const restored=Rooms.resume()
 if(restored){
@@ -320,4 +324,6 @@ if(restored){
   room={code:restored.code,version:0}
   syncRoom(restored)
 }else if(invitation)showMenu('join')
+else if(location.hash==='#join')showMenu('join')
+else if(location.hash==='#create')showMenu('create')
 else if(location.hash==='#table'){display('play');start('intro')}

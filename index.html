@@ -3,122 +3,146 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#043d32">
-  <title>ВЖУХ! · Карткова гра з друзями</title>
-  <link rel="icon" href="./assets/brand/icon.png">
-  <link rel="stylesheet" href="./table/style.css">
-  <link rel="stylesheet" href="./lobby/style.css">
-  <script defer src="./table/art.js"></script>
-  <script defer src="./table/round.js"></script>
-  <script defer src="./table/table.js"></script>
-  <script defer src="./lobby/rooms.js"></script>
-  <script defer src="./lobby/menu.js"></script>
+  <meta name="theme-color" content="#ffcf39">
+  <title>ВЖУХ! — карткова гра для компанії</title>
+  <meta name="description" content="Скинь усі карти першим! Спробуй зіграти пару, познайомся з колодою «Перерва» й почни партію у ВЖУХ! для 2–6 гравців.">
+  <link rel="icon" href="assets/brand/icon.png">
+  <link rel="stylesheet" href="site/poster.css">
+  <script>
+    if(/^#(table|room=\d{6}|join|create|play)$/.test(location.hash))
+      location.replace('play.html'+location.search+location.hash)
+    if(new URLSearchParams(location.search).has('phone'))document.documentElement.className='preview'
+  </script>
+  <script defer src="table/art.js"></script>
+  <script defer src="table/round.js"></script>
+  <script defer src="site/poster.js"></script>
 </head>
 <body>
-<div id="viewport">
-  <main id="board" data-view="home" aria-label="ВЖУХ!">
-    <div class="decor" aria-hidden="true">
-      <div class="scatter west">
-        <img class="cut lower" src="assets/decks/pererva/yellow-boost.webp" alt="">
-        <img class="cut upper" src="assets/decks/pererva/red-7.webp" alt="">
-      </div>
-      <div class="scatter east">
-        <img class="cut lower" src="assets/decks/pererva/green-reverse.webp" alt="">
-        <img class="cut upper" src="assets/decks/pererva/blue-plus2.webp" alt="">
-      </div>
-      <svg class="glints" viewBox="0 0 1400 800" preserveAspectRatio="none">
-        <defs>
-          <path id="spark" d="M0-22Q3-3 18 0Q3 3 0 22Q-3 3-18 0Q-3-3 0-22"/>
-          <path id="dash" d="M0 0l-10-29 9-2 6 30zm-17 9L-40-8l6-7 21 20z"/>
-        </defs>
-        <g fill="#ffd244">
-          <use href="#spark" x="297" y="120"/>
-          <use href="#spark" x="1108" y="678"/>
-          <use href="#spark" transform="translate(1340 413) scale(.68)"/>
-          <use href="#dash" transform="translate(406 472) rotate(76)"/>
-          <use href="#dash" transform="translate(990 455) scale(-1 1) rotate(80)"/>
-        </g>
-        <g fill="#fff2ca">
-          <use href="#spark" transform="translate(321 136) scale(.46)"/>
-          <use href="#spark" transform="translate(372 637) scale(.78)"/>
-          <use href="#spark" transform="translate(1184 133) scale(.74)"/>
-          <use href="#spark" transform="translate(1083 654) scale(.5)"/>
-          <use href="#spark" transform="translate(52 225) scale(.62)"/>
-        </g>
-      </svg>
-    </div>
-    <section id="welcome" aria-label="Головна">
-      <div class="hero">
-        <h1><img src="assets/brand/vzhukh.svg" width="1250" height="475" alt="ВЖУХ!"></h1>
-        <p>Скинь усі карти першим!</p>
-        <div class="menu">
-          <button class="chunk gold" data-act="create"><span data-glyph="add"></span>Створити кімнату</button>
-          <button class="chunk cream" data-act="join"><span data-glyph="hash"></span>Увійти за кодом</button>
-          <button class="plain solo" data-act="quick"><span data-glyph="bot"></span>Грати з ботами</button>
+<main id="site">
+  <div class="sun" id="top">
+    <header class="wrap">
+      <a class="logo" href="#top"><img src="assets/brand/vzhukh.svg" width="1250" height="475" alt="ВЖУХ!"></a>
+      <nav id="links" aria-label="Розділи">
+        <a href="#try">Як грати</a><a href="#deck">Колода</a><a href="#faq">Запитання</a>
+      </nav>
+      <a class="push small" href="play.html#join"><span data-icon="hash"></span>Увійти за кодом</a>
+      <button id="menu" aria-label="Меню" aria-expanded="false" aria-controls="links" data-icon="menu"></button>
+    </header>
+    <div class="intro wrap">
+      <div class="pitch">
+        <div class="facts"><span data-icon="players"></span>2–6 гравців<i></i><span data-icon="clock"></span>5–10 хв</div>
+        <h1>Скинь усі<br>карти <em>першим!</em></h1>
+        <p>Карткова гра для компанії. Скидай карти парами, змінюй колір і даруй друзям +2 за крок до перемоги.</p>
+        <div class="buttons">
+          <a class="push red" href="play.html"><span data-icon="start"></span>Почати гру</a>
+          <a class="push" href="#try"><span data-icon="stack"></span>Спробувати хід</a>
         </div>
       </div>
-      <div class="lowernav">
-        <button class="plain" data-act="rules"><span data-glyph="book"></span>Як грати</button>
-        <button class="plain" data-act="deck"><span data-glyph="stack"></span>Колода</button>
+      <div class="art">
+        <svg class="trail" viewBox="0 0 880 500" aria-hidden="true">
+          <defs><path id="swoop" d="M25 367C320 282 392 502 633 258S828 137 990 94"/></defs>
+          <g fill="none">
+            <use href="#swoop" stroke="#17152d" stroke-width="217"/>
+            <use href="#swoop" stroke="#fff5da" stroke-width="205"/>
+            <use href="#swoop" stroke="#f63526" stroke-width="188"/>
+            <use href="#swoop" stroke="#ff8e25" stroke-width="151" y="19"/>
+            <use href="#swoop" stroke="#ffcf39" stroke-width="125" y="32"/>
+            <use href="#swoop" stroke="#00a770" stroke-width="93" y="48"/>
+            <use href="#swoop" stroke="#1a74e8" stroke-width="58" y="66"/>
+            <use href="#swoop" stroke="#302479" stroke-width="25" y="82"/>
+          </g>
+        </svg>
+        <svg class="ink" viewBox="0 0 600 530" aria-hidden="true">
+          <defs>
+            <path id="twinkle" d="M0-27Q3-4 22 0Q3 4 0 27Q-4 4-22 0Q-4-4 0-27Z"/>
+            <path id="burst" d="M-11-14l-20-39 12-5 13 41zm-7 6-40-21 6-10 36 26zm21-10 3-30 10 2-8 29Z"/>
+          </defs>
+          <g fill="currentColor">
+            <use href="#burst" transform="translate(108 147) rotate(-5)"/>
+            <use href="#burst" transform="translate(539 100) rotate(90) scale(.95)"/>
+            <use href="#twinkle" x="175" y="55"/>
+            <use href="#twinkle" x="64" y="393"/>
+            <use href="#twinkle" transform="translate(545 462) scale(.72)"/>
+          </g>
+          <g fill="#fff8df">
+            <use href="#twinkle" transform="translate(141 70) scale(.55)"/>
+            <use href="#twinkle" transform="translate(448 44) scale(.8)"/>
+            <use href="#twinkle" transform="translate(35 362) scale(.52)"/>
+            <use href="#twinkle" x="578" y="427"/>
+          </g>
+        </svg>
+        <button class="fan" aria-label="Перегорнути карти">
+          <img class="card" src="assets/decks/pererva/yellow-boost.webp" alt="Ривок">
+          <img class="card" src="assets/decks/pererva/green-reverse.webp" alt="Розворот">
+          <img class="card" src="assets/decks/pererva/blue-plus2.webp" alt="Вантаж +2">
+          <img class="card" src="assets/decks/pererva/red-7.webp" alt="Червона сімка" fetchpriority="high">
+          <span class="flip">Гортай карти
+            <svg viewBox="0 0 116 61" aria-hidden="true"><path d="M4 43c32 21 76 14 67-4s-37 10-3 13Q99 53 111 7m-19 14L111 6l1 23" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </button>
       </div>
-    </section>
-    <section id="waiting" aria-label="Кімната" hidden></section>
-    <div class="rail"></div>
-    <header>
-      <button id="profile" data-act="profile" aria-label="Змінити профіль"></button>
-      <button id="homeLink" data-act="home" aria-label="На головну"><img class="logo" src="assets/brand/vzhukh.svg" width="1250" height="475" alt="ВЖУХ!"></button>
-      <nav>
-        <button id="exitRound" class="circle" aria-label="Вийти з гри" data-act="home" data-glyph="exit"></button>
-        <button id="phone" class="circle" aria-label="Перегляд на телефоні" data-icon="phone"></button>
-        <button id="sound" class="circle" aria-label="Увімкнути звук" data-icon="mute"></button>
-        <button id="help" class="circle" aria-label="Правила гри" data-icon="help"></button>
-        <button id="settings" class="circle" aria-label="Налаштування" data-icon="gear"></button>
-      </nav>
-    </header>
-    <div class="rivals">
-      <div class="seat" id="p4" hidden></div>
-      <div class="seat" id="p5" hidden></div>
-      <div class="seat left" id="p1"></div>
-      <div class="seat top" id="p2"></div>
-      <div class="seat right" id="p3"></div>
     </div>
-    <section class="piles" aria-label="Колоди">
-      <svg class="direction" viewBox="0 0 480 240" fill="currentColor" role="img" aria-label="За годинниковою стрілкою">
-        <path id="arc" d="M62 197C-5 165-8 81 41 48L25 36 70 25 62 73 50 59C8 90 19 159 62 197Z"/>
-        <use href="#arc" transform="rotate(180 240 120)"/>
-      </svg>
-      <button class="deck card" id="deck" aria-label="Взяти карту з колоди">
-        <img src="assets/decks/pererva/back.webp" alt="">
-        <span id="remaining"></span>
-      </button>
-      <div id="discard" class="card"></div>
-      <div id="colorTag" hidden></div>
-    </section>
-    <div class="status">
-      <div id="turn" role="status"></div>
-      <div id="choices" hidden>
-        <button id="cancel" class="circle" data-icon="close" aria-label="Скасувати вибір"></button>
-        <button class="primary" id="play"></button>
+    <svg class="wave" preserveAspectRatio="none" viewBox="0 0 1440 80" aria-hidden="true">
+      <path d="M-5 0H1445V42C1020 152 515-55-5 52Z" fill="#ffcf39" stroke="#18162e" stroke-width="6"/>
+    </svg>
+  </div>
+  <section class="felt" id="try" aria-labelledby="try-title">
+    <div class="wrap two">
+      <div class="lesson">
+        <h2 id="try-title">Твій <em>хід!</em></h2>
+        <p>Зіграй карту того ж кольору, числа або дії, що й на столі. Дві карти з однаковим числом і різними кольорами можна скинути разом.</p>
+        <p class="task" role="status" id="hint">На столі червона трійка. Яку сімку зіграєш першою?</p>
+        <button id="repeat" class="light" hidden><span data-icon="replay"></span>Ще раз</button>
+      </div>
+      <div class="sample" role="group" aria-label="Спробуй зіграти пару">
+        <div class="discard">
+          <img src="assets/decks/pererva/back.webp" class="card" alt="Колода">
+          <div id="pile"><img src="assets/decks/pererva/red-3.webp" class="card" alt="Червона трійка"></div>
+        </div>
+        <div id="picks">
+          <button><img class="card" src="assets/decks/pererva/blue-7.webp" alt="Синя сімка"></button>
+          <button><img class="card" src="assets/decks/pererva/yellow-4.webp" alt="Жовта четвірка"></button>
+          <button><img class="card" src="assets/decks/pererva/red-7.webp" alt="Червона сімка"></button>
+        </div>
+        <a class="push gold" id="practice" href="play.html#table" hidden><span data-icon="bot"></span>Грати з ботами</a>
       </div>
     </div>
-    <div id="hand" aria-label="Твої карти" role="group"></div>
-    <footer>
-      <div id="p0"></div>
-      <div class="actions">
-        <button class="circle" id="sort" data-icon="sort" aria-label="Сортувати карти"></button>
-        <button class="circle" id="react" data-icon="smile" aria-label="Реакція" aria-expanded="false"></button>
+  </section>
+  <section class="paper" id="deck" aria-labelledby="deck-title">
+    <div class="wrap">
+      <h2 id="deck-title">Що в <em>колоді?</em></h2>
+      <p>У «Перерві» 92 карти. Ось чотири дії, які змінюють хід гри.</p>
+      <div class="effects">
+        <article><img loading="lazy" class="card" src="assets/decks/pererva/yellow-boost.webp" alt=""><h3>Ривок</h3><p>Одразу ходиш ще раз. Зручно, коли в руці дві карти одного кольору.</p></article>
+        <article><img loading="lazy" class="card" src="assets/decks/pererva/green-reverse.webp" alt=""><h3>Розворот</h3><p>Гравці ходять у зворотному порядку. Граєте вдвох? Хід знову твій.</p></article>
+        <article><img loading="lazy" class="card" src="assets/decks/pererva/blue-plus2.webp" alt=""><h3>Вантаж</h3><p>Наступний гравець бере дві карти й робить свій хід.</p></article>
+        <article><img loading="lazy" class="card" src="assets/decks/pererva/prism.webp" alt=""><h3>Призма</h3><p>Зіграй на будь-яку карту й вибери новий колір.</p></article>
       </div>
-    </footer>
-    <div id="reactions" hidden></div>
-    <div id="notice" role="status" hidden></div>
-    <div id="shade" hidden>
-      <section id="modal" role="dialog" aria-modal="true" aria-labelledby="heading" tabindex="-1">
-        <button class="circle" id="close" aria-label="Закрити" data-icon="close"></button>
-        <h1 id="heading"></h1>
-        <div id="content"></div>
-      </section>
+      <button class="push gold" id="showDeck"><span data-icon="stack"></span>Переглянути колоду</button>
     </div>
-  </main>
-</div>
+  </section>
+  <section class="paper" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <h2 id="faq-title">Запитання</h2>
+      <div class="answers">
+        <details><summary>Як почати партію?</summary><p>Натисни «Почати гру». У меню можна одразу зіграти з трьома ботами або створити кімнату на 2–6 місць. Щойно є хоча б один суперник, натисни «Роздати карти».</p></details>
+        <details><summary>Як грати разом за кодом?</summary><p>У цій версії кімнати працюють у вкладках одного браузера на одному пристрої. Створи кімнату й відкрий запрошення в іншій вкладці або вибери «Увійти за кодом», введи шість цифр та інший нік. Для перевірки з ботами скористайся <a href="play.html#room=247369">демокодом 247369</a>.</p></details>
+        <details><summary>Скільки карт отримує кожен?</summary><p>На початку роздачі в кожного шість карт. Хто першим скине всі, той виграв. Очки рахувати не потрібно.</p></details>
+        <details><summary>Що робити, якщо немає ходу?</summary><p>Візьми одну карту із закритої колоди. Черга перейде далі, а зіграти нову карту зможеш уже наступного ходу.</p></details>
+        <details><summary>Чи потрібно щось встановлювати?</summary><p>Гра працює в браузері на телефоні й ноутбуці. Нічого завантажувати чи встановлювати не потрібно. Звук спочатку вимкнено.</p></details>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <div class="wrap">
+      <a class="logo" href="#top"><img src="assets/brand/vzhukh.svg" width="1250" height="475" alt="ВЖУХ! — нагору"></a>
+      <a class="light" href="play.html#join">Увійти за кодом</a>
+      <a class="push gold" href="play.html"><span data-icon="start"></span>Почати гру</a>
+    </div>
+  </footer>
+  <dialog id="gallery" aria-label="Колода «Перерва»">
+    <form method="dialog"><strong>Колода «Перерва»</strong><button aria-label="Закрити" data-icon="close"></button></form>
+  </dialog>
+</main>
 </body>
 </html>
