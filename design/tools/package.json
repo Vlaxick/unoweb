@@ -1,0 +1,16 @@
+{
+  "name": "vzhukh-deck",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "fontkit": "2.0.4",
+    "sharp": "0.34.5",
+    "wawoff2": "2.0.1"
+  }
+}

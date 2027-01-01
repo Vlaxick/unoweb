@@ -1,0 +1,278 @@
+{
+  "name": "Перерва",
+  "width": 600,
+  "height": 900,
+  "back": "back.webp",
+  "faces": [
+    {
+      "suit": "red",
+      "kind": "1",
+      "file": "red-1.webp",
+      "copies": 2
+    },
+    {
+      "suit": "red",
+      "kind": "2",
+      "file": "red-2.webp",
+      "copies": 2
+    },
+    {
+      "suit": "red",
+      "kind": "3",
+      "file": "red-3.webp",
+      "copies": 2
+    },
+    {
+      "suit": "red",
+      "kind": "4",
+      "file": "red-4.webp",
+      "copies": 2
+    },
+    {
+      "suit": "red",
+      "kind": "5",
+      "file": "red-5.webp",
+      "copies": 2
+    },
+    {
+      "suit": "red",
+      "kind": "6",
+      "file": "red-6.webp",
+      "copies": 2
+    },
+    {
+      "suit": "red",
+      "kind": "7",
+      "file": "red-7.webp",
+      "copies": 2
+    },
+    {
+      "suit": "red",
+      "kind": "8",
+      "file": "red-8.webp",
+      "copies": 2
+    },
+    {
+      "suit": "red",
+      "kind": "boost",
+      "file": "red-boost.webp",
+      "copies": 2
+    },
+    {
+      "suit": "red",
+      "kind": "reverse",
+      "file": "red-reverse.webp",
+      "copies": 2
+    },
+    {
+      "suit": "red",
+      "kind": "plus2",
+      "file": "red-plus2.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "1",
+      "file": "blue-1.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "2",
+      "file": "blue-2.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "3",
+      "file": "blue-3.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "4",
+      "file": "blue-4.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "5",
+      "file": "blue-5.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "6",
+      "file": "blue-6.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "7",
+      "file": "blue-7.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "8",
+      "file": "blue-8.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "boost",
+      "file": "blue-boost.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "reverse",
+      "file": "blue-reverse.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "plus2",
+      "file": "blue-plus2.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "1",
+      "file": "green-1.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "2",
+      "file": "green-2.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "3",
+      "file": "green-3.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "4",
+      "file": "green-4.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "5",
+      "file": "green-5.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "6",
+      "file": "green-6.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "7",
+      "file": "green-7.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "8",
+      "file": "green-8.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "boost",
+      "file": "green-boost.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "reverse",
+      "file": "green-reverse.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "plus2",
+      "file": "green-plus2.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "1",
+      "file": "yellow-1.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "2",
+      "file": "yellow-2.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "3",
+      "file": "yellow-3.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "4",
+      "file": "yellow-4.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "5",
+      "file": "yellow-5.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "6",
+      "file": "yellow-6.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "7",
+      "file": "yellow-7.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "8",
+      "file": "yellow-8.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "boost",
+      "file": "yellow-boost.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "reverse",
+      "file": "yellow-reverse.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "plus2",
+      "file": "yellow-plus2.webp",
+      "copies": 2
+    },
+    {
+      "suit": null,
+      "kind": "prism",
+      "file": "prism.webp",
+      "copies": 4
+    }
+  ]
+}
