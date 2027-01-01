@@ -1,4 +1,5 @@
 Object.assign(icons,{
+  inspect:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/>',
   start:'<path fill="currentColor" d="M5 4q0-2 2-1l13 8q1.5 1 0 2L7 21q-2 1-2-1z"/>',
   players:'<circle cx="9" cy="7" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1M16 3a4 4 0 0 1 0 8m2 3q4 1 4 7"/>',
   clock:'<circle cx="12" cy="12" r="9.6"/><path d="M12 6v6l4 2"/>',
@@ -77,4 +78,33 @@ get('repeat').onclick=()=>{
   while(get('pile').children.length>1)get('pile').lastElementChild.remove()
   for(const b of picks){b.disabled=false;b.style.visibility=''}
   picks[0].focus({preventScroll:true})
+}
+
+// Keep native summary activation and reverse an unfinished fold in place.
+for(const item of document.querySelectorAll('.answers details')){
+  const summary=item.querySelector('summary')
+  const answer=item.querySelector('.answer')
+  let fold=null
+  summary.addEventListener('click',event=>{
+    if(!fold&&(reduced.matches||!answer.animate))return
+    event.preventDefault()
+    const closing=item.open&&!item.classList.contains('closing')
+    item.classList.toggle('closing',closing)
+    if(fold){
+      fold.reverse()
+      return
+    }
+    item.open=true
+    const height=answer.getBoundingClientRect().height
+    const frames=[{height:'0px',opacity:0},{height:height+'px',opacity:1}]
+    fold=answer.animate(closing?frames.reverse():frames,{
+      duration:310,fill:'both',easing:'cubic-bezier(.3,0,.18,1)'
+    })
+    fold.onfinish=()=>{
+      item.open=!item.classList.contains('closing')
+      item.classList.remove('closing')
+      fold.cancel()
+      fold=null
+    }
+  })
 }

@@ -115,23 +115,66 @@
       <h2 id="deck-title">Що в <em>колоді?</em></h2>
       <p>У «Перерві» 92 карти. Ось чотири дії, які змінюють хід гри.</p>
       <div class="effects">
-        <article><img loading="lazy" class="card" src="assets/decks/pererva/yellow-boost.webp" alt=""><h3>Ривок</h3><p>Одразу ходиш ще раз. Зручно, коли в руці дві карти одного кольору.</p></article>
-        <article><img loading="lazy" class="card" src="assets/decks/pererva/green-reverse.webp" alt=""><h3>Розворот</h3><p>Гравці ходять у зворотному порядку. Граєте вдвох? Хід знову твій.</p></article>
-        <article><img loading="lazy" class="card" src="assets/decks/pererva/blue-plus2.webp" alt=""><h3>Вантаж</h3><p>Наступний гравець бере дві карти й робить свій хід.</p></article>
-        <article><img loading="lazy" class="card" src="assets/decks/pererva/prism.webp" alt=""><h3>Призма</h3><p>Зіграй на будь-яку карту й вибери новий колір.</p></article>
+        <article>
+          <button class="feature-card" data-gallery="yellow-boost" aria-label="Роздивитися карту «Ривок»" aria-haspopup="dialog">
+            <img loading="lazy" class="card" src="assets/decks/pererva/yellow-boost.webp" alt="">
+            <span data-icon="inspect"></span>
+          </button>
+          <h3>Ривок</h3>
+          <p>Одразу ходиш ще раз. Зручно, коли в руці дві карти одного кольору.</p>
+        </article>
+        <article>
+          <button class="feature-card" data-gallery="green-reverse" aria-label="Роздивитися карту «Розворот»" aria-haspopup="dialog">
+            <img loading="lazy" class="card" src="assets/decks/pererva/green-reverse.webp" alt="">
+            <span data-icon="inspect"></span>
+          </button>
+          <h3>Розворот</h3>
+          <p>Гравці ходять у зворотному порядку. Граєте вдвох? Хід знову твій.</p>
+        </article>
+        <article>
+          <button class="feature-card" data-gallery="blue-plus2" aria-label="Роздивитися карту «Вантаж»" aria-haspopup="dialog">
+            <img loading="lazy" class="card" src="assets/decks/pererva/blue-plus2.webp" alt="">
+            <span data-icon="inspect"></span>
+          </button>
+          <h3>Вантаж</h3>
+          <p>Наступний гравець бере дві карти й робить свій хід.</p>
+        </article>
+        <article>
+          <button class="feature-card" data-gallery="prism" aria-label="Роздивитися карту «Призма»" aria-haspopup="dialog">
+            <img loading="lazy" class="card" src="assets/decks/pererva/prism.webp" alt="">
+            <span data-icon="inspect"></span>
+          </button>
+          <h3>Призма</h3>
+          <p>Зіграй на будь-яку карту й вибери новий колір.</p>
+        </article>
       </div>
       <button class="push gold" id="showDeck" data-gallery aria-haspopup="dialog"><span data-icon="stack"></span>Переглянути колоду</button>
     </div>
   </section>
   <section class="paper" id="faq" aria-labelledby="faq-title">
     <div class="wrap">
-      <h2 id="faq-title">Запитання</h2>
+      <h2 id="faq-title">Запитання<span aria-hidden="true">?</span></h2>
       <div class="answers">
-        <details><summary>Як почати партію?</summary><p>Натисни «Почати гру». У меню можна одразу зіграти з трьома ботами або створити кімнату на 2–6 місць. Щойно є хоча б один суперник, натисни «Роздати карти».</p></details>
-        <details><summary>Як грати разом за кодом?</summary><p>У цій версії кімнати працюють у вкладках одного браузера на одному пристрої. Створи кімнату й відкрий запрошення в іншій вкладці або вибери «Увійти за кодом», введи шість цифр та інший нік. Для перевірки з ботами скористайся <a href="play.html#room=247369">демокодом 247369</a>.</p></details>
-        <details><summary>Скільки карт отримує кожен?</summary><p>На початку роздачі в кожного шість карт. Хто першим скине всі, той виграв. Очки рахувати не потрібно.</p></details>
-        <details><summary>Що робити, якщо немає ходу?</summary><p>Візьми одну карту із закритої колоди. Черга перейде далі, а зіграти нову карту зможеш уже наступного ходу.</p></details>
-        <details><summary>Чи потрібно щось встановлювати?</summary><p>Гра працює в браузері на телефоні й ноутбуці. Нічого завантажувати чи встановлювати не потрібно. Звук спочатку вимкнено.</p></details>
+        <details>
+          <summary>Як почати партію?<span aria-hidden="true"></span></summary>
+          <div class="answer"><p>Натисни «Почати гру». У меню можна одразу зіграти з трьома ботами або створити кімнату на 2–6 місць. Щойно є хоча б один суперник, натисни «Роздати карти».</p></div>
+        </details>
+        <details>
+          <summary>Як грати разом за кодом?<span aria-hidden="true"></span></summary>
+          <div class="answer"><p>У цій версії кімнати працюють у вкладках одного браузера на одному пристрої. Створи кімнату й відкрий запрошення в іншій вкладці або вибери «Увійти за кодом», введи шість цифр та інший нік. Для перевірки з ботами скористайся <a href="play.html#room=247369">демокодом 247369</a>.</p></div>
+        </details>
+        <details>
+          <summary>Скільки карт отримує кожен?<span aria-hidden="true"></span></summary>
+          <div class="answer"><p>На початку роздачі в кожного шість карт. Хто першим скине всі, той виграв. Очки рахувати не потрібно.</p></div>
+        </details>
+        <details>
+          <summary>Що робити, якщо немає ходу?<span aria-hidden="true"></span></summary>
+          <div class="answer"><p>Візьми одну карту із закритої колоди. Черга перейде далі, а зіграти нову карту зможеш уже наступного ходу.</p></div>
+        </details>
+        <details>
+          <summary>Чи потрібно щось встановлювати?<span aria-hidden="true"></span></summary>
+          <div class="answer"><p>Гра працює в браузері на телефоні й ноутбуці. Нічого завантажувати чи встановлювати не потрібно. Звук спочатку вимкнено.</p></div>
+        </details>
       </div>
     </div>
   </section>

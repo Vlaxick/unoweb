@@ -28,6 +28,7 @@
   const label=k=>k==='prism'?'Призма':colors[suit][0]+' · '+(actions[k]?.[0]||k)
   const find=cls=>viewer.querySelector('.dv-'+cls)
 
+  let showCard
   function build(){
     viewer.className='deck-view'
     viewer.setAttribute('aria-labelledby','deck-name')
@@ -143,6 +144,7 @@
         step(e.key==='ArrowLeft'?-1:1)
       }
     }
+    showCard=select
     card.onpointermove=e=>{
       if(e.pointerType!=='mouse'||!motion())return
       const r=card.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height
@@ -155,11 +157,17 @@
   if(page){build();return}
   const doc=document.documentElement
   let scrollTop=0
-  function open(){
+  function open(event){
     if(!viewer.isConnected){
       build()
       document.body.append(viewer)
       find('close').onclick=()=>viewer.close()
+    }
+    const key=event.currentTarget.dataset.gallery
+    if(key){
+      const [color,action]=key.split('-')
+      if(key==='prism')showCard('prism')
+      else if(colors[color]&&actions[action])showCard(action,color)
     }
     scrollTop=window.scrollY
     doc.classList.add('deck-open')
