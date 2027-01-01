@@ -35,18 +35,6 @@ fan.addEventListener('click',()=>{
   fan.prepend(front)
   if(!reduced.matches)front.animate([{opacity:0,translate:'-22% 10%'},{opacity:1,translate:'0 0'}],330)
 })
-const gallery=get('gallery')
-get('showDeck').onclick=()=>{
-  if(!gallery.querySelector('iframe')){
-    const frame=document.createElement('iframe')
-    frame.title='Галерея карт'
-    frame.src='design/gallery.html'
-    gallery.append(frame)
-  }
-  gallery.showModal()
-}
-gallery.addEventListener('click',e=>{if(e.target===gallery)gallery.close()})
-
 // Use the same legal move and pair checks as the full table.
 const picks=[...get('picks').children]
 const hand=[{suit:'blue',kind:'7'},{suit:'yellow',kind:'4'},{suit:'red',kind:'7'}]

@@ -1,128 +1,14 @@
 <!doctype html>
 <html lang="uk">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Перерва · ВЖУХ!</title>
-<link rel="icon" href="../assets/brand/icon.png">
-<style>
-@font-face{font-family:Rubik;src:url(../assets/fonts/cyrillic.woff2);unicode-range:U+0400-04FF}
-@font-face{font-family:Rubik;src:url(../assets/fonts/latin.woff2)}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 30% 25%,#116449,#063f34 50%,#012e28);color:#fff6dd;font:500 1rem Rubik, sans-serif}
-main{width:min(1060px,94%);margin:auto;min-height:100svh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;padding:3rem 0}
-button{color:inherit;background:none;border:0;font:inherit;cursor:pointer;padding:0;touch-action:manipulation}
-button:focus-visible{outline:3px dashed #fff6dd;outline-offset:4px}
-section{perspective:1200px;text-align:center}
-#card{position:relative;width:min(100%,47svh,440px);aspect-ratio:2/3;border-radius:7.2% / 4.8%;display:block;margin:auto;transform:rotateX(var(--x,0deg)) rotateY(var(--y,0deg));box-shadow:0 3px #cbc0a4,1px 8px 6px #001f18a8,7px 25px 35px #00151399;overflow:hidden}
-#card:after{position:absolute;inset:0;background:radial-gradient(ellipse at var(--u) var(--v),#ffffef33,transparent 62%);content:"";pointer-events:none}
-img{width:100%;display:block}
-header{display:flex;align-items:center;justify-content:space-between;gap:1rem}
-h1{margin:0;font-size:clamp(2.2rem,5vw,4rem);font-weight:900;letter-spacing:-.04em}
-.logo{width:34%;max-width:168px}
-h2{font-size:1.4rem;margin:1.5rem 0 .5rem}
-p{line-height:1.5;margin:0 0 1rem;color:#c3e1d6;min-height:3em}
-#swatches,nav{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.25rem 0}
-#swatches button,nav button{min-height:44px;padding:0 .95em;border-radius:.7em;border:1px solid #fff6dd66}
-#swatches button{display:flex;align-items:center;gap:.5em;flex:1;justify-content:center;padding:.55em}
-#swatches i{display:inline-block;background:var(--suit);width:18px;height:18px;flex-shrink:0}
-#swatches button[aria-pressed=true]{background:#fff6dd;color:#112f2a}
-#choices{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 10px}
-#choices button{aspect-ratio:2/3;overflow:hidden;border-radius:7.2% / 4.8%;box-shadow:1px 4px 6px #00181177}
-#choices button[aria-pressed=true]{outline:3px solid #ffca29;outline-offset:3px}
-nav button:first-child{background:#ffca29;color:#182323;border:0}
-nav button:hover,#swatches button:hover{border-color:#fff6dd}
-dialog{background:none;padding:0;border:0;max-width:min(96vw,600px);max-height:95svh;overflow:auto}
-dialog::backdrop{background:#001913e8}
-dialog button{display:block;cursor:zoom-out}
-dialog img{max-height:94svh;object-fit:contain}
-@media(max-width:800px){
-  main{width:min(92%,500px);padding:1rem 0;display:flex;flex-direction:column;gap:1.4rem}
-  section,article{width:100%}#card{width:min(28svh,58vw)}
-  h1{font-size:2rem}h2{margin:.7rem 0 .25rem;font-size:1.2rem}
-  #swatches,nav{margin:.6rem 0;gap:6px}#swatches button{font-size:.9rem;padding:0 .4em}
-  #swatches button span{display:none}#swatches button[aria-pressed=true] span{display:inline}
-  #choices{gap:10px}p{margin-bottom:.3rem;min-height:0}
-}
-@media(prefers-reduced-motion:no-preference){#card{transition:transform .14s ease-out}#choices button:hover{transform:translateY(-3px)}}
-</style>
-<main>
-  <section aria-label="Перегляд карти">
-    <button id="card" aria-label="Перевернути карту"><img id="face" width="600" style="height:auto" alt=""></button>
-  </section>
-  <article>
-    <header><h1>Перерва</h1><img class="logo" src="../assets/brand/vzhukh.svg" alt="ВЖУХ!"></header>
-    <div aria-live="polite"><h2 id="name"></h2><p id="hint"></p></div>
-    <div id="swatches" role="group" aria-label="Масть"></div>
-    <div id="choices" role="group" aria-label="Карти"></div>
-    <nav aria-label="Дії з картою"><button id="flip">Перевернути</button><button id="zoom">Збільшити</button></nav>
-  </article>
-</main>
-<dialog aria-label="Карта крупним планом"><button aria-label="Закрити"><img alt=""></button></dialog>
-<script>
-const el=id=>document.getElementById(id)
-const root='../assets/decks/pererva/'
-const suits={
-  red:['Червона','#f33332','circle(50%)','коло'],
-  blue:['Синя','#0874ec','polygon(50% 0,100% 50%,50% 100%,0 50%)','ромб'],
-  green:['Зелена','#00ad75','none','квадрат'],
-  yellow:['Жовта','#ffc31b','polygon(50% 0,100% 100%,0 100%)','трикутник']
-}
-const actions={
-  boost:['Ривок','Блискавка дає ще один хід.'],
-  reverse:['Розворот','Змінює напрямок гри. Удвох ти ходиш ще раз.'],
-  plus2:['Вантаж +2','Наступний гравець бере дві карти й ходить.'],
-  prism:['Призма','Можна зіграти в будь-який момент свого ходу й обрати колір.']
-}
-const kinds=['1','2','3','4','5','6','7','8',...Object.keys(actions)]
-let suit='red',kind='7',back=false
-const card=el('card'),face=el('face'),dialog=document.querySelector('dialog')
-const file=k=>root+(k==='prism'?k:suit+'-'+k)+'.webp'
-const label=k=>k==='prism'?'Призма':suits[suit][0]+' · '+(actions[k]?.[0]||k)
-function render(){
-  const title=back?'Сорочка':label(kind)
-  face.alt=title
-  face.src=back?root+'back.webp':file(kind)
-  el('name').textContent=title
-  el('hint').textContent=back?'Спільний малюнок для всіх 92 карт.':actions[kind]?.[1]||
-    'Мітка масті — '+suits[suit][3]+'. У пару підійде '+kind+' іншого кольору.'
-  el('flip').textContent=back?'Лицьова сторона':'Перевернути'
-  for(const btn of el('swatches').children)btn.setAttribute('aria-pressed',suit===btn.value&&kind!=='prism')
-  for(const btn of el('choices').children){
-    btn.setAttribute('aria-pressed',btn.value===kind)
-    const src=file(btn.value)
-    if(btn.firstChild.getAttribute("src")!==src)btn.firstChild.src=src
-    btn.firstChild.alt=label(btn.value)
-  }
-}
-for(const [key,[name,hex,shape]] of Object.entries(suits)){
-  const b=document.createElement('button')
-  b.value=key
-  b.setAttribute('aria-label',name)
-  b.innerHTML='<i style="--suit:'+hex+';clip-path:'+shape+'"></i><span>'+name+'</span>'
-  b.onclick=()=>{suit=key;if(kind==='prism')kind='7';back=false;render()}
-  el('swatches').append(b)
-}
-for(const k of kinds){
-  const b=document.createElement('button')
-  b.value=k
-  b.append(new Image())
-  b.onclick=()=>{kind=k;back=false;render()}
-  el('choices').append(b)
-}
-card.onclick=el('flip').onclick=()=>{back=!back;render()}
-el('zoom').onclick=()=>{
-  const img=dialog.querySelector('img')
-  img.src=face.src
-  img.alt=face.alt
-  dialog.showModal()
-}
-dialog.onclick=()=>dialog.close()
-card.onpointermove=e=>{
-  if(e.pointerType==='touch'||matchMedia('(prefers-reduced-motion: reduce)').matches)return
-  const r=card.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height
-  card.style.cssText='--u:'+u*100+'%;--v:'+v*100+'%;--x:'+(0.5-v)*14+'deg;--y:'+(u-.5)*18+'deg'
-}
-card.onpointerleave=()=>card.style.cssText=''
-render()
-</script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Перерва · ВЖУХ!</title>
+  <link rel="icon" href="../assets/brand/icon.png">
+  <link rel="stylesheet" href="gallery.css">
+  <script defer src="gallery.js"></script>
+</head>
+<body class="deck-page">
+  <main class="deck-view"></main>
+</body>
 </html>

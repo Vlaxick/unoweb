@@ -80,10 +80,6 @@ function showMenu(key){
       [['yellow-boost','Ходи ще'],['green-reverse','Розворот'],['blue-plus2','Сусіду +2'],['prism','Обери колір']].map(([k,n])=>'<div><img src="'+img(k)+'" alt="">'+n+'</div>').join('')+'</div><p class="smallprint">«+2» дістається наступному гравцеві. Він бере карти й робить свій хід.</p></div>'
       submit='Зрозуміло'
       break
-    case 'deck':
-      title='Колода'
-      body='<div class="previewDeck"><iframe title="Колода Перерва" src="design/gallery.html"></iframe></div>'
-      break
     case 'prefs':
       title='Налаштування'
       body='<label class="row">Звук карт<input type="checkbox" id="soundOption" '+(sound?'checked':'')+'></label><label class="row">Анімації<input id="motionOption" type="checkbox" '+(motion?'checked':'')+'></label>'

@@ -8,6 +8,8 @@
   <meta name="description" content="Скинь усі карти першим! Спробуй зіграти пару, познайомся з колодою «Перерва» й почни партію у ВЖУХ! для 2–6 гравців.">
   <link rel="icon" href="assets/brand/icon.png">
   <link rel="stylesheet" href="site/poster.css">
+  <link rel="stylesheet" href="design/gallery.css">
+  <script defer src="design/gallery.js"></script>
   <script>
     if(/^#(table|room=\d{6}|join|create|play)$/.test(location.hash))
       location.replace('play.html'+location.search+location.hash)
@@ -118,7 +120,7 @@
         <article><img loading="lazy" class="card" src="assets/decks/pererva/blue-plus2.webp" alt=""><h3>Вантаж</h3><p>Наступний гравець бере дві карти й робить свій хід.</p></article>
         <article><img loading="lazy" class="card" src="assets/decks/pererva/prism.webp" alt=""><h3>Призма</h3><p>Зіграй на будь-яку карту й вибери новий колір.</p></article>
       </div>
-      <button class="push gold" id="showDeck"><span data-icon="stack"></span>Переглянути колоду</button>
+      <button class="push gold" id="showDeck" data-gallery aria-haspopup="dialog"><span data-icon="stack"></span>Переглянути колоду</button>
     </div>
   </section>
   <section class="paper" id="faq" aria-labelledby="faq-title">
@@ -140,9 +142,6 @@
       <a class="push gold" href="play.html"><span data-icon="start"></span>Почати гру</a>
     </div>
   </footer>
-  <dialog id="gallery" aria-label="Колода «Перерва»">
-    <form method="dialog"><strong>Колода «Перерва»</strong><button aria-label="Закрити" data-icon="close"></button></form>
-  </dialog>
 </main>
 </body>
 </html>

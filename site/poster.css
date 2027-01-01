@@ -20,7 +20,7 @@ img,svg{display:block;width:100%;height:auto;pointer-events:none;user-select:non
 .sun:after{mask-image:linear-gradient(#000 72%,transparent)}
 .wave{position:absolute;bottom:0;height:min(5.2cqw + 2px,77px);z-index:0;overflow:hidden}
 .wave path{transform:translateY(-6px)}
-header,nav,.facts,.push,.buttons,footer .wrap,.light,dialog form{display:flex;align-items:center}
+header,nav,.facts,.push,.buttons,footer .wrap,.light{display:flex;align-items:center}
 header{position:relative;justify-content:space-between;padding-block:clamp(20px,2.3cqw,36px);z-index:4}
 .logo{width:clamp(148px,13.8cqw,205px);display:block;transition:rotate .2s}
 nav{gap:clamp(22px,3cqw,58px);font-size:clamp(1rem,1.32cqw,1.26rem);font-weight:750;margin-left:3%}
@@ -123,15 +123,10 @@ details[open] summary:after{content:"−"}
 .answers a{display:inline-block;white-space:nowrap;text-decoration:underline}
 footer .wrap{padding:3em 0;gap:2em}
 footer .logo{margin-right:auto}
-dialog{width:min(92%,770px);height:min(90dvh,780px);padding:0;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:26px;overflow:hidden}
-dialog::backdrop{background:#061525ac}
-dialog form{padding:0 5%;justify-content:space-between;height:64px;font-size:1.22rem}
-dialog button,#menu{width:42px;height:42px}
-dialog iframe{border:0;width:100%;height:calc(100% - 64px)}
+#menu{width:42px;height:42px}
 @media(min-width:600px){
   .preview{background:#091e1c}
   .preview #site{width:390px;margin:auto}
-  .preview dialog{width:355px}
 }
 @media(prefers-reduced-motion:reduce){
   :root{scroll-behavior:auto}
