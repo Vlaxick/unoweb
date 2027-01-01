@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs && node showcase.mjs"
+    "brand": "node brand.mjs && node showcase.mjs",
+    "build": "node build.mjs && npm run brand"
   },
   "engines": {
     "node": ">=20"

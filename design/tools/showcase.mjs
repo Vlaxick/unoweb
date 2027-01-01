@@ -1,6 +1,7 @@
 import sharp from 'sharp'
 import { fileURLToPath } from 'node:url'
-import { group, logo, type, svg, gold, ivory, ink } from './art.mjs'
+import { group, type, svg, ivory } from './art.mjs'
+import { emblem, motto } from './brand.mjs'
 import { felt } from './material.mjs'
 
 const base=fileURLToPath(new URL('../../assets/decks/pererva/',import.meta.url))
@@ -24,12 +25,8 @@ async function place(file,x,y,width,angle) {
   return [...layers,{input:data,left,top}]
 }
 function poster(){
-  const print=Array.from({length:24},(_,i)=>group('translate(0 '+(24-i)+')',
-    logo(699,i<6?ink:'#e63b2b',i<6?ink:'#e63b2b'))).join('')
-  const swash='<path fill="'+gold+'" d="M-338 157 Q-126 118 300 149L224 154Q85 142-310 172Z"/>'
-  const accents='<path d="M-342-128l-53-40 9-10 49 45ZM-367-105l-57-7 3-14 56 16ZM337-139l37-56 13 9-45 51ZM361-116l57-28 4 13-59 21Z" fill="'+gold+'"/>'
-  return svg(2048,956, group('translate(494 410) rotate(-7)',print+logo(699)+swash+accents)+
-    group('translate(493 701)',type('Ще одну. І точно на пару.',662,59,-9,700),'fill="'+ivory+'"'))
+  return svg(2048,956, group('translate(483 414)',emblem(832))+
+    group('translate(483 648)',type(motto,681,50,1,720),'fill="'+ivory+'"'))
 }
 await felt(2048,956).composite([{input:poster()},
   ...await place('yellow-boost',1236,513,398,-26),
