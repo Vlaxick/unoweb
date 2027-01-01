@@ -47,7 +47,15 @@ $('sound').onclick=()=>{
   }
   control('sound',sound?'volume':'mute',sound?'Вимкнути звук':'Увімкнути звук')
 }
+let faces=[0,1,2,3]
 function renderSeats(){
+  const n=state.hands.length
+  document.querySelector('.rivals').dataset.count=n
+  for(let i=1;i<6;i++){
+    const seat=$('p'+i)
+    seat.hidden=i>=n
+    seat.className='seat '+(['','','top','left right','left top right','left northWest northEast right','left northWest top northEast right'][n].split(' ')[i-1]||'')
+  }
   state.hands.forEach((cards,i)=>{
     const seat=$('p'+i)
     seat.classList.toggle('active',state.turn===i)
@@ -59,7 +67,7 @@ function renderSeats(){
       backs+='<img class="card" alt="" src="'+img('back')+'" style="--shift:'+t*46+'%;--tilt:'+t*9+'deg;--rise:'+t*t*2.9+'%">'
     }
     seat.innerHTML=(i?'<div class="fan">'+backs+'</div>':'')+
-      '<div class="identity">'+avatar(i)+names[i]+'<span class="count" aria-label="Карт: '+count+'">'+icon('stack')+count+'</span></div>'
+      '<div class="identity">'+avatar(faces[i])+'<span class="player-name">'+html(names[i])+'</span>'+'<span class="count" aria-label="Карт: '+count+'">'+icon('stack')+count+'</span></div>'
   })
 }
 function layout(){
@@ -108,7 +116,7 @@ function update(){
   $('choices').hidden=!selected.length
   const mine=state.turn===0
   $('turn').classList.toggle('mine',mine)
-  const next=mine?(canDraw()?'Візьми карту':'Твій хід'):'Ходить '+names[state.turn]
+  const next=mine?(canDraw()?'Візьми карту':'Твій хід'):'Ходить '+html(names[state.turn])
   $('turn').innerHTML=(mine?icon(canDraw()?'stack':'bolt'):'')+next
   $('deck').setAttribute('aria-label','Взяти карту. Залишилось '+state.deck.length)
   const end=selected.at(-1)
@@ -202,6 +210,7 @@ function seatCard(i){
   return $('p'+i).querySelector('.fan img:nth-child(3)')||$('p'+i).querySelector('.fan img')||$('p'+i)
 }
 async function takeTurn(cards,color){
+  if(room)return roomAction(cards,color)
   const token=++game
   busy=true
   $('notice').hidden=true
@@ -241,11 +250,14 @@ async function takeTurn(cards,color){
   }
 }
 function bot(){
+  if(room)return
   if(busy||!state.turn||state.winner!==null||dialog)return
   const suit=state.hands[state.turn].find(c=>c.suit)?.suit||'red'
   takeTurn(botMove(state),suit)
 }
 function start(mode){
+  names.splice(0,names.length,'Ти','Софія','Макс','Даня')
+  faces=[profile.face,...[0,1,2,3].filter(i=>i!==profile.face)]
   game++
   busy=false
   selected=[]
@@ -253,12 +265,15 @@ function start(mode){
   $('hand').scrollLeft=0
   $('notice').hidden=$('reactions').hidden=true
   render()
+  dealAnimation()
+}
+function dealAnimation(){
   for(const [i,el] of [...$('hand').children].entries()){
     if(motion&&el.animate)el.animate([{translate:'0 140%',opacity:0},{translate:'0 0',opacity:1}],{duration:350,delay:40*i,fill:'backwards',easing:'ease-out'})
   }
 }
 function openPanel(key){
-  if(busy)return notify('Мить, карта на столі…')
+  if(busy)return notify('Зачекай, триває хід…')
   focusBefore=document.activeElement
   dialog=key
   hideReactions()
@@ -266,7 +281,7 @@ function openPanel(key){
   let heading='',html=''
   if(key==='help'){
     heading='Як грати'
-    html='<p>Першим скинь усі карти. На початку спробуй червону сімку, а потім синю.</p><p>Обери карту такого ж кольору або з тим самим знаком, що й на столі. Додай другу того ж числа іншого кольору, щоб зіграти пару. Повторний дотик скасує вибір.</p><p>Немає ходу? Натисни на закриту колоду. Після добору хід переходить далі.</p><p><b>Ривок</b> дає ще один хід. <b>Розворот</b> змінює напрямок. <b>+2</b> додає наступному гравцю дві карти. <b>Призма</b> дозволяє обрати колір.</p><button class="primary" data-do="close">До столу</button>'
+    html='<p>Першим скинь усі карти. </p><p>Обери карту такого ж кольору або з тим самим знаком, що й на столі. Додай другу того ж числа іншого кольору, щоб зіграти пару. Повторний дотик скасує вибір.</p><p>Немає ходу? Натисни на закриту колоду. Після добору хід переходить далі.</p><p><b>Ривок</b> дає ще один хід. <b>Розворот</b> змінює напрямок. Удвох ти ходиш ще раз. <b>+2</b> додає наступному гравцю дві карти. <b>Призма</b> дозволяє обрати колір.</p><button class="primary" data-do="close">До столу</button>'
   }else if(key==='settings'){
     heading='За столом'
     html='<p>Прототип на чотирьох. Софія, Макс і Даня ходять автоматично.</p><label class="row">Анімації<input id="motion" type="checkbox" '+(motion?'checked':'')+'></label><p><b>Почати нову роздачу</b></p><button class="primary" data-do="intro">Початкова сцена</button><button class="secondary" data-do="shuffle">Перетасувати карти</button><button class="secondary" data-do="long">Довга рука · 16 карт</button><button class="secondary" data-do="draw">Спробувати добір</button>'
@@ -277,6 +292,7 @@ function openPanel(key){
     heading=state.winner===0?'Твоя перемога!':state.winner<0?'Нічия':'Перемога · '+names[state.winner]
     html='<p>Остання карта — '+label(topCard(state))+'</p><button class="primary" data-do="shuffle">Реванш</button><button class="secondary" data-do="intro">Початкова сцена</button>'
   }
+  if(room&&(key==='end'||key==='settings'))html=(key==='end'?'<p>Остання карта — '+label(topCard(state))+'</p>':'')+roomControls()
   $('heading').textContent=heading
   $('content').innerHTML=html
   $('shade').hidden=false
@@ -291,7 +307,10 @@ function closePanel(resume=true){
   $('shade').hidden=true
   for(const el of board.children)el.inert=false
   focusBefore?.focus({preventScroll:true})
-  if(resume&&state.turn&&!busy)bot()
+  if(resume&&view==='play'&&!busy){
+    if(state.winner!==null)return openPanel('end')
+    if(state.turn)bot()
+  }
 }
 $('shade').onclick=e=>{
   if(e.target===$('shade'))closePanel()
@@ -299,11 +318,13 @@ $('shade').onclick=e=>{
   if(!cmd)return
   if(cmd==='close')return closePanel()
   closePanel(false)
+  if(cmd==='lobby')return backToRoom()
+  if(cmd==='quit')return showMenu('leave')
   if(suits.includes(cmd))takeTurn(selected,cmd)
   else start(cmd)
 }
 $('close').onclick=()=>closePanel()
-$('settings').onclick=()=>openPanel('settings')
+$('settings').onclick=()=>view==='play'?openPanel('settings'):showMenu('prefs')
 $('help').onclick=()=>openPanel('help')
 function hideReactions(){
   $('reactions').hidden=true
@@ -339,9 +360,9 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     if(dialog)closePanel()
     else if(!$('reactions').hidden)hideReactions()
-    else $('cancel').click()
+    else if(view==='play')$('cancel').click()
   }
-  if(dialog||busy||state.turn||e.repeat)return
+  if(view!=='play'||dialog||busy||state.turn||e.repeat)return
   if(/^[1-9]$/.test(e.key))$('hand').children[+e.key-1]?.click()
   if(e.key==='Enter'&&selected.length&&document.activeElement===document.body)$('play').click()
 })
@@ -351,4 +372,3 @@ $('hand').addEventListener('wheel',e=>{
   $('hand').scrollLeft+=e.deltaY
 },{passive:false})
 new ResizeObserver(layout).observe(board)
-start('intro')

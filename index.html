@@ -4,20 +4,71 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#043d32">
-  <title>ВЖУХ! · Стіл на чотирьох</title>
+  <title>ВЖУХ! · Карткова гра з друзями</title>
   <link rel="icon" href="./assets/brand/icon.png">
   <link rel="stylesheet" href="./table/style.css">
+  <link rel="stylesheet" href="./lobby/style.css">
   <script defer src="./table/art.js"></script>
   <script defer src="./table/round.js"></script>
   <script defer src="./table/table.js"></script>
+  <script defer src="./lobby/rooms.js"></script>
+  <script defer src="./lobby/menu.js"></script>
 </head>
 <body>
 <div id="viewport">
-  <main id="board" aria-label="Картковий стіл">
+  <main id="board" data-view="home" aria-label="ВЖУХ!">
+    <div class="decor" aria-hidden="true">
+      <div class="scatter west">
+        <img class="cut lower" src="assets/decks/pererva/yellow-boost.webp" alt="">
+        <img class="cut upper" src="assets/decks/pererva/red-7.webp" alt="">
+      </div>
+      <div class="scatter east">
+        <img class="cut lower" src="assets/decks/pererva/green-reverse.webp" alt="">
+        <img class="cut upper" src="assets/decks/pererva/blue-plus2.webp" alt="">
+      </div>
+      <svg class="glints" viewBox="0 0 1400 800" preserveAspectRatio="none">
+        <defs>
+          <path id="spark" d="M0-22Q3-3 18 0Q3 3 0 22Q-3 3-18 0Q-3-3 0-22"/>
+          <path id="dash" d="M0 0l-10-29 9-2 6 30zm-17 9L-40-8l6-7 21 20z"/>
+        </defs>
+        <g fill="#ffd244">
+          <use href="#spark" x="297" y="120"/>
+          <use href="#spark" x="1108" y="678"/>
+          <use href="#spark" transform="translate(1340 413) scale(.68)"/>
+          <use href="#dash" transform="translate(406 472) rotate(76)"/>
+          <use href="#dash" transform="translate(990 455) scale(-1 1) rotate(80)"/>
+        </g>
+        <g fill="#fff2ca">
+          <use href="#spark" transform="translate(321 136) scale(.46)"/>
+          <use href="#spark" transform="translate(372 637) scale(.78)"/>
+          <use href="#spark" transform="translate(1184 133) scale(.74)"/>
+          <use href="#spark" transform="translate(1083 654) scale(.5)"/>
+          <use href="#spark" transform="translate(52 225) scale(.62)"/>
+        </g>
+      </svg>
+    </div>
+    <section id="welcome" aria-label="Головна">
+      <div class="hero">
+        <h1><img src="assets/brand/vzhukh.svg" width="1250" height="475" alt="ВЖУХ!"></h1>
+        <p>Скинь усі карти першим!</p>
+        <div class="menu">
+          <button class="chunk gold" data-act="create"><span data-glyph="add"></span>Створити кімнату</button>
+          <button class="chunk cream" data-act="join"><span data-glyph="hash"></span>Увійти за кодом</button>
+          <button class="plain solo" data-act="quick"><span data-glyph="bot"></span>Грати з ботами</button>
+        </div>
+      </div>
+      <div class="lowernav">
+        <button class="plain" data-act="rules"><span data-glyph="book"></span>Як грати</button>
+        <button class="plain" data-act="deck"><span data-glyph="stack"></span>Колода</button>
+      </div>
+    </section>
+    <section id="waiting" aria-label="Кімната" hidden></section>
     <div class="rail"></div>
     <header>
-      <img class="logo" src="assets/brand/vzhukh.svg" width="1250" height="475" alt="ВЖУХ!">
+      <button id="profile" data-act="profile" aria-label="Змінити профіль"></button>
+      <button id="homeLink" data-act="home" aria-label="На головну"><img class="logo" src="assets/brand/vzhukh.svg" width="1250" height="475" alt="ВЖУХ!"></button>
       <nav>
+        <button id="exitRound" class="circle" aria-label="Вийти з гри" data-act="home" data-glyph="exit"></button>
         <button id="phone" class="circle" aria-label="Перегляд на телефоні" data-icon="phone"></button>
         <button id="sound" class="circle" aria-label="Увімкнути звук" data-icon="mute"></button>
         <button id="help" class="circle" aria-label="Правила гри" data-icon="help"></button>
@@ -25,6 +76,8 @@
       </nav>
     </header>
     <div class="rivals">
+      <div class="seat" id="p4" hidden></div>
+      <div class="seat" id="p5" hidden></div>
       <div class="seat left" id="p1"></div>
       <div class="seat top" id="p2"></div>
       <div class="seat right" id="p3"></div>
