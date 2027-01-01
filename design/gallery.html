@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Перерва · ВЖУХ!</title>
+<link rel="icon" href="../assets/brand/icon.png">
 <style>
 @font-face{font-family:Rubik;src:url(../assets/fonts/cyrillic.woff2);unicode-range:U+0400-04FF}
 @font-face{font-family:Rubik;src:url(../assets/fonts/latin.woff2)}
@@ -17,7 +18,7 @@ section{perspective:1200px;text-align:center}
 img{width:100%;display:block}
 header{display:flex;align-items:center;justify-content:space-between;gap:1rem}
 h1{margin:0;font-size:clamp(2.2rem,5vw,4rem);font-weight:900;letter-spacing:-.04em}
-b{font-style:italic;font-size:1.6rem;color:#ffca29;font-weight:900;transform:rotate(-6deg)}
+.logo{width:34%;max-width:168px}
 h2{font-size:1.4rem;margin:1.5rem 0 .5rem}
 p{line-height:1.5;margin:0 0 1rem;color:#c3e1d6;min-height:3em}
 #swatches,nav{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.25rem 0}
@@ -37,7 +38,7 @@ dialog img{max-height:94svh;object-fit:contain}
 @media(max-width:800px){
   main{width:min(92%,500px);padding:1rem 0;display:flex;flex-direction:column;gap:1.4rem}
   section,article{width:100%}#card{width:min(28svh,58vw)}
-  h1{font-size:2rem}b{font-size:1.3rem}h2{margin:.7rem 0 .25rem;font-size:1.2rem}
+  h1{font-size:2rem}h2{margin:.7rem 0 .25rem;font-size:1.2rem}
   #swatches,nav{margin:.6rem 0;gap:6px}#swatches button{font-size:.9rem;padding:0 .4em}
   #swatches button span{display:none}#swatches button[aria-pressed=true] span{display:inline}
   #choices{gap:10px}p{margin-bottom:.3rem;min-height:0}
@@ -49,7 +50,7 @@ dialog img{max-height:94svh;object-fit:contain}
     <button id="card" aria-label="Перевернути карту"><img id="face" width="600" style="height:auto" alt=""></button>
   </section>
   <article>
-    <header><h1>Перерва</h1><b>ВЖУХ!</b></header>
+    <header><h1>Перерва</h1><img class="logo" src="../assets/brand/vzhukh.svg" alt="ВЖУХ!"></header>
     <div aria-live="polite"><h2 id="name"></h2><p id="hint"></p></div>
     <div id="swatches" role="group" aria-label="Масть"></div>
     <div id="choices" role="group" aria-label="Карти"></div>

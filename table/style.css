@@ -26,7 +26,7 @@ body.phone #viewport{width:min(390px,100vw);height:min(844px,97dvh);border-radiu
 .rail:after{content:"";position:absolute;inset:15% 14.5%;border:1px solid #ffeeb910;border-radius:50%}
 header,footer{position:absolute;display:flex;justify-content:space-between;align-items:center;left:var(--edge);right:var(--edge);z-index:6;pointer-events:none}
 header{top:max(2.5cqh,env(safe-area-inset-top))}
-.logo{width:clamp(112px,11.8cqw,215px);filter:drop-shadow(0 4px 2px #001f2375)}
+.logo{width:clamp(136px,15cqw,256px);height:auto;filter:drop-shadow(0 4px 2px #001f2375)}
 nav,.actions,#choices{display:flex;align-items:center;gap:10px}
 button,.identity{pointer-events:auto}
 .circle,.identity,#reactions{background:#052f2be8;border:1px solid #dbf5cb45;box-shadow:0 3px 0 #001c1966,0 6px 16px #00191036}
@@ -109,7 +109,7 @@ h1{margin:0 32px 1rem 0;font-size:1.55rem;font-weight:900}
 }
 @container(max-aspect-ratio:11/10){
   #board{--hub:41.5%;--badge:clamp(33px,8cqw,56px);--rival:min(10cqw,7.3cqh);--pile:min(22.5cqw,13.8cqh);--hand:min(23cqw,14.6cqh)}
-  .logo{width:min(29cqw,16cqh)}
+  .logo{width:min(34cqw,19cqh)}
   .circle{width:clamp(40px,6cqh,48px)}
   nav{gap:6px}
   .left,.right,.top{top:19%}
@@ -137,7 +137,7 @@ h1{margin:0 32px 1rem 0;font-size:1.55rem;font-weight:900}
   .seat .count .icon{display:none}
   .seat .count{border-left:1px solid #ffffff42;padding-left:.38em}
   .primary{font-size:1rem;min-height:42px}
-  .logo{max-width:28cqw}
+  .logo{max-width:34cqw}
   body.phone nav{gap:4px}
   body.phone .circle{width:40px}
 }
@@ -146,7 +146,7 @@ h1{margin:0 32px 1rem 0;font-size:1.55rem;font-weight:900}
   .circle{width:36px;font-size:.92rem}
   .identity{font-size:.82rem}
   .portrait{border-width:2px}
-  .logo{width:20cqh}
+  .logo{width:26cqh}
   .left{left:14%}.right{left:86%}
   #turn{font-size:1rem}
   #choices .primary{padding:.3em 1em;min-height:30px;font-size:.88rem}
