@@ -147,10 +147,6 @@ h3{font-size:clamp(1.44rem,2cqw,2rem);font-weight:860;letter-spacing:-.04em}
 footer .wrap{padding:3em 0;gap:2em}
 footer .logo{margin-right:auto}
 #menu{width:42px;height:42px}
-@media(min-width:600px){
-  .preview{background:#091e1c}
-  .preview #site{width:390px;margin:auto}
-}
 @media(prefers-reduced-motion:reduce){
   :root{scroll-behavior:auto}
   *,*:before,*:after{transition:none!important}

@@ -1,9 +1,9 @@
-/* The table and the front door use one viewport, including the phone preview. */
+/* The table and the front door use one responsive viewport. */
 #board:not([data-view="play"]) :is(.rail,.rivals,.piles,.status,#hand,footer,#help,#homeLink,#exitRound){display:none}
 #board[data-view="play"] #profile,#board[data-view="room"] #profile{display:none}
 #board[data-view="room"] #homeLink{display:block}
 #board[data-view="room"] header{z-index:5}
-#board[data-view="play"] .decor,#board[data-view="room"] .glints{display:none}
+#board[data-view="room"] .glints{display:none}
 #board[data-view="room"] .scatter{width:min(13cqw,21cqh)}
 #board[data-view="room"] .west{left:6%}
 #board[data-view="room"] .east{left:94%}
@@ -93,7 +93,7 @@ input[type=text]:focus{outline:3px solid #facc3d85;border-color:var(--ink)}
 .facepick .icon{background:var(--ink);color:white;position:absolute;right:-2px;bottom:-2px;border-radius:50%;padding:3px;width:20px;height:20px}
 fieldset{padding:0;margin:0;border:none;min-width:0}
 
-.faces{margin-top:9px;display:flex;justify-content:center;gap:16px}
+.faces{margin:9px auto 0;display:grid;grid-template-columns:repeat(3,52px);justify-content:center;gap:16px 24px}
 .faces button[aria-pressed=true]{outline:4px solid #ea9e00;outline-offset:2px;border-radius:50%}
 
 .smallprint,#modal .smallprint{font-weight:500;font-size:.91rem;line-height:1.42;color:#555345;margin:0}
@@ -222,37 +222,6 @@ button.who.vacant{color:#085246;border-color:#7d9b7c}
 }
 @container (min-width:961px) and (min-aspect-ratio:6/5){
   #board[data-view="room"] header{align-items:flex-start}
-}
-.player-name{max-width:8ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.northWest{left:32%;top:14%}
-.northEast{left:68%;top:14%}
-[data-count="6"] .northWest{left:25%;top:21%}
-[data-count="6"] .northEast{left:75%;top:21%}
-[data-count="6"] :is(.left,.right){top:53%}
-@container(max-aspect-ratio:11/10){
-  .seat .player-name{max-width:5.5ch}
-  [data-count="3"] .left{left:27%}
-  [data-count="3"] .right{left:73%}
-  :is([data-count="5"],[data-count="6"]) .seat{top:19%;--badge:clamp(29px,6cqw,42px);--rival:min(5.4cqw,6cqh)}
-  :is([data-count="5"],[data-count="6"]) .identity{height:auto;padding:0 0 2px;display:grid;justify-items:center;gap:2px;background:transparent;border:0;box-shadow:none}
-  :is([data-count="5"],[data-count="6"]) .portrait{margin:0}
-  :is([data-count="5"],[data-count="6"]) .player-name{max-width:min(8.6ch,18cqw);font-size:.875rem}
-  :is([data-count="5"],[data-count="6"]) .seat .count{border:0;border-radius:14px;position:absolute;top:-4px;left:calc(50% + var(--badge)*.3);width:max-content;background:#062d26;color:var(--gold);padding:.15em .34em}
-  :is([data-count="5"],[data-count="6"]) .fan{height:calc(var(--rival)*1.05)}
-  [data-count="5"] .left{left:13%}
-  [data-count="5"] .northWest{left:38%}
-  [data-count="5"] .northEast{left:62%}
-  [data-count="5"] .right{left:87%}
-  [data-count="6"] .left{left:10%}
-  [data-count="6"] .northWest{left:30%}
-  [data-count="6"] .northEast{left:70%}
-  [data-count="6"] .right{left:90%}
-}
-@container(max-width:580px){
-  #board[data-view="play"] #homeLink .logo{width:26cqw}
-  #board[data-view="play"] nav{gap:4px}
-  #board[data-view="play"] nav .circle{width:37px}
-  body.phone #board[data-view="play"] #exitRound{display:none}
 }
 #about{position:absolute;left:50%;translate:-50%;pointer-events:auto;text-decoration:none}
 #about:hover{text-decoration:underline}

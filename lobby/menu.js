@@ -84,7 +84,7 @@ function showMenu(key){
   switch(key){
     case 'profile':
       title='Твій профіль'
-      body=field()+'<div class="faces">'+portraits.map((p,i)=>'<button class="facepick" type="button" aria-label="'+['Кіт','Жабка','Пінгвін','Ведмідь'][i]+'" data-face="'+i+'">'+avatar(i)+'</button>').join('')+'</div>'
+      body=field()+'<div class="faces">'+portraits.map((p,i)=>'<button class="facepick" type="button" aria-label="'+['Кіт','Жабка','Пінгвін','Ведмідь','Зайчик','Єнот'][i]+'" data-face="'+i+'">'+avatar(i)+'</button>').join('')+'</div>'
       submit='Зберегти'
       break
     case 'create':
@@ -185,10 +185,7 @@ function showMenu(key){
     if(board.clientWidth>600)(invitation?$('nickname'):field).focus()
   }
   if(key==='prefs'){
-    $('motionOption').onchange=e=>{
-      motion=e.target.checked
-      document.body.classList.toggle('still',!motion)
-    }
+    $('motionOption').onchange=e=>setMotion(e.target.checked)
     $('soundOption').onchange=()=>$('sound').click()
   }
   if(!submit)return
@@ -306,27 +303,13 @@ async function syncRoom(next){
   const pos=i=>perspective(me,n,i)
   const fresh=view!=='play'
   if(fresh)display('play')
-  const ev=next.last
-  if(!fresh&&ev?.serial===next.version&&previous.version+1===next.version&&!busy&&motion){
+  const last=next.last
+  const ev=!fresh&&last?.serial===next.version&&previous.version+1===next.version
+    ? {...last,player:pos(last.player),recipient:pos(last.recipient)} : null
+  if(ev&&!busy){
     busy=true
-    $('choices').hidden=true
-    $('turn').hidden=true
-    const player=pos(ev.player)
-    for(const card of ev.cards){
-      const el=player?seatCard(player):document.querySelector('[data-card="'+card.id+'"]')
-      if(el){
-        if(!player)el.style.visibility='hidden'
-        await fly(card.file,center(el),center($('discard')),8)
-      }
-      if(token!==game)return
-      $('discard').insertAdjacentHTML('beforeend','<img class="card" alt="" src="'+img(card.file)+'">')
-    }
-    for(const c of ev.drawn){
-      const dest=pos(ev.recipient)
-      const el=dest?seatCard(dest):$('hand').firstChild
-      if(el)await fly(dest?'back':c.file,center($('deck')),center(el))
-      if(token!==game)return
-    }
+    await playEvent(ev,token)
+    if(token!==game)return
   }
   busy=false
   const m=next.match
@@ -337,6 +320,7 @@ async function syncRoom(next){
   selected=[]
   render()
   if(fresh)dealAnimation()
+  else revealDraw(ev)
   if(m.winner!==null){
     if(dialog)closePanel(false)
     return openPanel('end')
@@ -361,10 +345,6 @@ function roomControls(){
     '<button class="secondary" data-do="quit">Вийти з кімнати</button>'
 }
 profileButton()
-$('about').onclick=e=>{
-  if(document.body.classList.contains('phone'))e.currentTarget.search='?phone'
-  else e.currentTarget.search=''
-}
 display('home')
 const restored=Rooms.resume()
 if(restored){

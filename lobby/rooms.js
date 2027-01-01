@@ -58,9 +58,9 @@ const Rooms=(()=>{
     return navigator.locks?navigator.locks.request(prefix+code,action):Promise.resolve().then(action)
   }
   const botNames=['Софія','Макс','Даня','Кіра','Лев','Остап','Іра']
-  function addBot(room){
+  function addBot(room,replacing){
     const name=botNames.find(name=>!room.players.some(p=>p.name===name))
-    const face=[1,2,3,0].find(face=>!room.players.some(p=>p.face===face))??room.players.length%4
+    const face=[1,2,3,4,5,0].find(face=>!room.players.some(p=>p!==replacing&&p.face===face))??0
     return {name,face,bot:true,id:token()}
   }
   function create(profile,capacity,practice=false){
@@ -94,7 +94,7 @@ const Rooms=(()=>{
       const i=r.players.findIndex(p=>p.id===id)
       if(i<0)throw Error('Твоє місце вже недоступне.')
       if(command==='leave'){
-        if(r.match)r.players[i]=addBot(r)
+        if(r.match)r.players[i]=addBot(r,r.players[i])
         else r.players.splice(i,1)
         if(r.owner===id)r.owner=r.players.find(p=>!p.bot)?.id
         return

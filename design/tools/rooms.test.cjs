@@ -58,6 +58,15 @@ test('reload restores only the active seat, stale and out-of-turn plays are igno
   assert.equal(after.owner,b.id)
   assert.equal(after.match.hands.length,2)
 })
+test('bots use distinct portraits even when replacing a player at a full table',async()=>{
+  const store=storage(),a=tab(store),b=tab(store)
+  const {code}=a.create({...first,face:4},6)
+  await b.join(code,{...second,face:5})
+  for(let i=0;i<4;i++)await a.manage(code,'bot')
+  const faces=r=>new Set(r.players.map(p=>p.face))
+  assert.equal(faces(await a.manage(code,'start')).size,6)
+  assert.equal(faces(await b.manage(code,'leave')).size,6)
+})
 test('practice bots and human finish deals at all supported table sizes',async()=>{
   const a=tab(storage())
   for(let n=2;n<=6;n++){

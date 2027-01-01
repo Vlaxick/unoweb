@@ -9,9 +9,6 @@ Object.assign(icons,{
 })
 const get=id=>document.getElementById(id)
 for(const node of document.querySelectorAll('[data-icon]'))node.innerHTML=icon(node.dataset.icon)
-if(document.documentElement.classList.contains('preview')){
-  for(const a of document.querySelectorAll('a[href^="play.html"]'))a.search='?phone'
-}
 function toggle(open){
   get('links').classList.toggle('open',open)
   get('menu').setAttribute('aria-expanded',open)

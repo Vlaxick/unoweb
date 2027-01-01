@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#043d32">
   <title>ВЖУХ! · Карткова гра з друзями</title>
   <link rel="icon" href="./assets/brand/icon.png">
-  <link rel="stylesheet" href="./table/style.css">
-  <link rel="stylesheet" href="./lobby/style.css">
+  <link rel="stylesheet" href="./table/style.css?v=4">
+  <link rel="stylesheet" href="./lobby/style.css?v=4">
   <link rel="stylesheet" href="design/gallery.css">
   <script defer src="design/gallery.js"></script>
-  <script defer src="./table/art.js"></script>
+  <script defer src="./table/art.js?v=4"></script>
   <script defer src="./table/round.js"></script>
-  <script defer src="./table/table.js"></script>
-  <script defer src="./lobby/rooms.js"></script>
-  <script defer src="./lobby/menu.js"></script>
+  <script defer src="./table/table.js?v=4"></script>
+  <script defer src="./lobby/rooms.js?v=4"></script>
+  <script defer src="./lobby/menu.js?v=4"></script>
 </head>
 <body>
 <div id="viewport">
@@ -83,24 +83,34 @@
       </div>
     </section>
     <section id="waiting" aria-label="Кімната" hidden></section>
-    <div class="rail"></div>
+    <div class="rail" aria-hidden="true">
+      <svg class="table-marks" viewBox="0 0 1000 500" preserveAspectRatio="none">
+        <g fill="currentColor">
+          <use href="#spark" transform="translate(275 140) scale(.56)"/>
+          <use href="#spark" transform="translate(290 147) scale(.25)"/>
+          <use href="#spark" transform="translate(712 285) scale(.6)"/>
+          <use href="#spark" transform="translate(726 273) scale(.28)"/>
+          <use href="#spark" transform="translate(677 102) scale(.4)"/>
+          <use href="#spark" transform="translate(305 294) scale(.4)"/>
+        </g>
+      </svg>
+    </div>
     <header>
       <button id="profile" data-act="profile" aria-label="Змінити профіль"></button>
       <button id="homeLink" data-act="home" aria-label="На головну"><img class="logo" src="assets/brand/vzhukh.svg" width="1250" height="475" alt="ВЖУХ!"></button>
       <nav>
         <button id="exitRound" class="circle" aria-label="Вийти з гри" data-act="home" data-glyph="exit"></button>
-        <button id="phone" class="circle" aria-label="Перегляд на телефоні" data-icon="phone"></button>
         <button id="sound" class="circle" aria-label="Увімкнути звук" data-icon="mute"></button>
         <button id="help" class="circle" aria-label="Правила гри" data-icon="help"></button>
         <button id="settings" class="circle" aria-label="Налаштування" data-icon="gear"></button>
       </nav>
     </header>
     <div class="rivals">
-      <div class="seat" id="p4" hidden></div>
-      <div class="seat" id="p5" hidden></div>
-      <div class="seat left" id="p1"></div>
+      <div class="seat" id="p1"></div>
       <div class="seat top" id="p2"></div>
       <div class="seat right" id="p3"></div>
+      <div class="seat" id="p4" hidden></div>
+      <div class="seat" id="p5" hidden></div>
     </div>
     <section class="piles" aria-label="Колоди">
       <svg class="direction" viewBox="0 0 480 240" fill="currentColor" role="img" aria-label="За годинниковою стрілкою">

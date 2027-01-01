@@ -13,7 +13,6 @@
   <script>
     if(/^#(table|room=\d{6}|join|create|play)$/.test(location.hash))
       location.replace('play.html'+location.search+location.hash)
-    if(new URLSearchParams(location.search).has('phone'))document.documentElement.className='preview'
   </script>
   <script defer src="table/art.js"></script>
   <script defer src="table/round.js"></script>

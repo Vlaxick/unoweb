@@ -15,7 +15,7 @@ html.deck-open{scrollbar-gutter:stable}
 .deck-page .deck-view{max-height:none;margin:24px 0}
 .deck-view[open],main.deck-view{display:flex;flex-direction:column}
 .deck-view::backdrop,.dv-detail::backdrop{background:#051622bf;backdrop-filter:blur(6px)}
-.preview .deck-view,body.phone .deck-view{max-width:372px}
+
 .deck-view button{font:inherit;display:flex;justify-content:center;align-items:center;gap:8px;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .deck-view button:focus-visible{outline:3px solid #267bff;outline-offset:4px}
 .deck-view img,.deck-view svg{display:block;pointer-events:none;user-select:none}

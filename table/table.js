@@ -13,6 +13,11 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 let state,selected=[],busy=false,sorted=false,motion=!reduced.matches
 let sound=false,audio,noticeTimer,focusBefore,dialog,game=0
+function setMotion(on){
+  motion=on
+  document.body.classList.toggle('still',!on)
+}
+reduced.addEventListener('change',e=>setMotion(!e.matches))
 function control(id,symbol,title){
   $(id).innerHTML=icon(symbol)
   if(title)$(id).setAttribute('aria-label',title)
@@ -50,42 +55,57 @@ $('sound').onclick=()=>{
 let faces=[0,1,2,3]
 function renderSeats(){
   const n=state.hands.length
+  const previous=board.querySelector('.active .identity')?.parentElement
+  const seatNames=['','','top','left right','left top right','left northWest northEast right','left northWest top northEast right'][n].split(' ')
   document.querySelector('.rivals').dataset.count=n
   for(let i=1;i<6;i++){
     const seat=$('p'+i)
     seat.hidden=i>=n
-    seat.className='seat '+(['','','top','left right','left top right','left northWest northEast right','left northWest top northEast right'][n].split(' ')[i-1]||'')
+    seat.className='seat '+(seatNames[i-1]||'')
   }
   state.hands.forEach((cards,i)=>{
     const seat=$('p'+i)
     seat.classList.toggle('active',state.turn===i)
     const count=cards.length,visible=Math.min(count,7)
+    const oldCount=seat.querySelector('.count')?.textContent
+    seat.setAttribute('aria-label',names[i]+', карт: '+count+(state.turn===i?', зараз ходить':''))
+    seat.setAttribute('role','group')
     let backs=''
     for(let j=0;j<visible;j++){
       const n=j-(visible-1)/2
       const t=n*Math.min(1,4/Math.max(1,visible-1))
-      backs+='<img class="card" alt="" src="'+img('back')+'" style="--shift:'+t*46+'%;--tilt:'+t*9+'deg;--rise:'+t*t*2.9+'%">'
+      backs+='<img class="card" alt="" src="'+img('back')+'" style="--shift:'+t*42+'%;--tilt:'+t*10+'deg;--rise:'+t*t*3.3+'%">'
     }
     seat.innerHTML=(i?'<div class="fan">'+backs+'</div>':'')+
-      '<div class="identity">'+avatar(faces[i])+'<span class="player-name">'+html(names[i])+'</span>'+'<span class="count" aria-label="Карт: '+count+'">'+icon('stack')+count+'</span></div>'
+      '<div class="identity">'+avatar(faces[i])+'<span class="player-name">'+html(names[i])+'</span>'+'<span class="count'+(count===1?' last':'')+'" aria-label="Карт: '+count+'">'+icon('stack')+count+'</span></div>'
+    if(state.turn===i&&previous!==seat){
+      animate(seat.querySelector('.identity'),[
+        {scale:'.92',rotate:'-3deg'},{scale:'1.08',rotate:'2deg',offset:.55},{scale:'1',rotate:'0deg'}
+      ],330)
+    }
+    if(oldCount&&Number(oldCount)!==count){
+      animate(seat.querySelector('.count'),[{scale:'.78'},{scale:'1.22',offset:.6},{scale:'1'}],290)
+    }
   })
 }
 function layout(){
   const cards=[...$('hand').children],n=cards.length
   if(!n)return
   const w=cards[0].offsetWidth,width=board.clientWidth,portrait=width/board.clientHeight<=1.1
-  const space=(portrait ? .96 : .76)*width
-  const step=Math.min(.74*w,(space-w*1.24)/Math.max(n-1,1))
-  const long=n>1&&step<Math.max(w*.34,31)
+  const margin=portrait?0:Math.max($('p0').offsetWidth,document.querySelector('.actions').offsetWidth)+width*.04
+  const space=portrait ? .94*width : width-2*margin
+  $('hand').style.setProperty('--margin',margin+'px')
+  const step=Math.min(.82*w,(space-w*1.24)/Math.max(n-1,1))
+  const long=n>1&&step<Math.max(w*.36,29)
   $('hand').classList.toggle('long',long)
   cards.forEach((el,i)=>{
     const pos=i-(n-1)/2
     const t=pos/Math.max(2.5,(n-1)/2)
-    const x=long?i*Math.max(.52*w,44)+w*.68:pos*step
+    const x=long?i*Math.max(.52*w,44)+w*.65:pos*step
     el.style.left=long?'0':'50%'
     el.style.setProperty('--dx',x+'px')
-    el.style.setProperty('--dy',long?'0px':(t*t*.18-.085)*w+'px')
-    el.style.setProperty('--a',long?'0deg':t*(portrait?10:13)+'deg')
+    el.style.setProperty('--dy',long?'0px':(t*t*.235-.125)*w+'px')
+    el.style.setProperty('--a',long?'0deg':t*(portrait?10:12)+'deg')
   })
 }
 function renderHand(){
@@ -115,17 +135,29 @@ function update(){
   $('turn').hidden=!!selected.length
   $('choices').hidden=!selected.length
   const mine=state.turn===0
+  $('turn').classList.remove('action')
   $('turn').classList.toggle('mine',mine)
-  const next=mine?(canDraw()?'Візьми карту':'Твій хід'):'Ходить '+html(names[state.turn])
-  $('turn').innerHTML=(mine?icon(canDraw()?'stack':'bolt'):'')+next
+  const next=mine?(canDraw()?'Візьми карту':'Твій хід'):'Ходить '+names[state.turn]
+  if($('turn').textContent!==next){
+    $('turn').replaceChildren()
+    if(mine)$('turn').innerHTML=icon(canDraw()?'stack':'bolt')
+    $('turn').append(next)
+    animate($('turn'),[{opacity:0,scale:'.85'},{opacity:1,scale:'1'}],230)
+  }
+  $('deck').classList.toggle('draw-ready',mine&&canDraw())
   $('deck').setAttribute('aria-label','Взяти карту. Залишилось '+state.deck.length)
   const end=selected.at(-1)
   if(end)$('play').innerHTML=end.kind==='prism'?'Обрати колір':'Зіграти '+(selected.length===2?'пару':'карту')+' '+dot(end.suit)
   for(const b of $('hand').children){
     const c=hand().find(c=>c.id===+b.dataset.card)
     const order=selected.indexOf(c)+1
+    if(order&&!b.classList.contains('chosen'))animate(b,[{rotate:'-3deg'},{rotate:'1.7deg',offset:.6},{rotate:'0deg'}],230)
     b.classList.toggle('chosen',order>0)
-    b.classList.toggle('match',selected.length===1&&pair(selected[0],c))
+    const match=selected.length===1&&pair(selected[0],c)
+    const ready=mine&&legal(state,c)
+    b.classList.toggle('match',match)
+    b.classList.toggle('ready',ready&&!order&&!match)
+    b.classList.toggle('dim',mine&&!ready&&!order&&!match)
     b.dataset.order=order
     b.setAttribute('aria-pressed',!!order)
     b.title=label(c)+(mine&&!legal(state,c)&&!pair(selected[0],c)?' · Не підходить':'')
@@ -184,30 +216,93 @@ function center(el){
   const boardRect=board.getBoundingClientRect()
   return {x:left+width/2-boardRect.left,y:top+height/2-boardRect.top,w:el.offsetWidth}
 }
-async function fly(art,a,b,angle=0){
+// Back-facing cards turn over halfway through the flight. A rival's draw stays hidden.
+async function fly(art,from,to,reveal=false,angle=0){
   rustle()
-  if(!motion)return
-  const el=document.createElement('img')
+  if(!motion||!board.animate)return
+  const el=document.createElement('div')
   el.className='card flying'
-  el.alt=''
-  el.src=img(art)
-  el.style.width=b.w+'px'
-  el.style.left=(b.x-b.w/2)+'px'
-  el.style.top=(b.y-b.w*.75)+'px'
+  el.innerHTML='<img class="card" alt="" src="'+img(art)+'">'+
+    (reveal?'<img class="card back" alt="" src="'+img('back')+'">':'')
+  el.style.width=to.w+'px'
+  el.style.left=to.x-to.w/2+'px'
+  el.style.top=to.y-to.w*.75+'px'
   el.style.visibility='hidden'
   board.append(el)
-  if(!el.complete)await Promise.race([el.decode().catch(()=>{}),delay(250)])
-  const dx=a.x-b.x,dy=a.y-b.y
+  const front=el.firstChild
+  if(!front.complete)await Promise.race([front.decode().catch(()=>{}),delay(160)])
+  const dx=from.x-to.x,dy=from.y-to.y
+  const bend=dx>0?1:-1
+  const lift=Math.min(56,board.clientHeight*.065)
+  const pose=(x,y,roll,flip,size)=>({
+    transform:`perspective(900px) translate(${x}px,${y}px) rotate(${roll}deg) rotateY(${flip}deg) scale(${size})`
+  })
   el.style.visibility='visible'
-  await animate(el,[
-    {transform:'translate('+dx+'px,'+dy+'px) rotate(-9deg) scale('+a.w/b.w+')'},
-    {transform:'translate('+dx*.48+'px,'+(dy*.5-30)+'px) rotate(3deg) scale(1.12)',offset:.5},
-    {transform:'rotate('+angle+'deg)'}
-  ],385)
+  const start=from.w/to.w
+  await el.animate([
+    pose(dx,dy,from.angle||0,reveal?180:0,start),
+    {...pose(dx*.53+bend*lift*.42,dy*.5-lift,bend*13,reveal?82:0,Math.max(1,start)*1.08),offset:.48},
+    pose(0,0,angle,0,1)
+  ],{duration:reveal?440:345,easing:'cubic-bezier(.36,.03,.22,1)'}).finished.catch(()=>{})
   el.remove()
 }
 function seatCard(i){
-  return $('p'+i).querySelector('.fan img:nth-child(3)')||$('p'+i).querySelector('.fan img')||$('p'+i)
+  const cards=[...$('p'+i).querySelectorAll('.fan img')].filter(el=>!el.style.visibility)
+  return cards[Math.floor(cards.length/2)]||$('p'+i)
+}
+function impact(){
+  const spark=document.createElement('span')
+  spark.className='impact'
+  const point=center($('discard'))
+  spark.style.left=point.x+'px'
+  spark.style.top=point.y+'px'
+  board.append(spark)
+  animate(spark,[{scale:'.75',opacity:0},{scale:'1',opacity:1,offset:.32},{scale:'1.24',opacity:0}],280).then(()=>spark.remove())
+}
+// Both local and shared games play the same event in this seat's coordinates.
+async function playEvent(ev,token){
+  $('choices').hidden=true
+  const {player,recipient,cards,drawn}=ev
+  const action=cards.length===2?'Пара!':!cards.length?'Добір':effects[cards[0].kind]
+  $('turn').hidden=!action
+  if(action){
+    $('turn').textContent=action
+    $('turn').classList.add('action')
+    animate($('turn'),[{scale:'.7',opacity:0},{scale:'1.1',opacity:1,offset:.6},{scale:'1'}],240)
+  }
+  $('deck').classList.remove('draw-ready')
+  for(const c of cards){
+    const el=player?seatCard(player):document.querySelector('[data-card="'+c.id+'"]')
+    if(el){
+      const from=center(player?el:el.firstChild)
+      from.angle=parseFloat(el.style.getPropertyValue(player?'--tilt':'--a'))
+      el.style.visibility='hidden'
+      await fly(c.file,from,center($('discard')),!!player,8)
+    }
+    if(game!==token)return
+    $('discard').insertAdjacentHTML('beforeend','<img class="card" alt="" src="'+img(c.file)+'">')
+    if(motion){
+      impact()
+      animate($('discard'),[{scale:'.95'},{scale:'1.035',offset:.45},{scale:'1'}],185)
+    }
+  }
+  if(!drawn.length)return
+  const handRect=$('hand').getBoundingClientRect()
+  const destination=recipient?seatCard(recipient):[...$('hand').children].findLast(el=>{
+    const rect=el.getBoundingClientRect()
+    return rect.left>=handRect.left&&rect.right<=handRect.right
+  })||$('hand').firstChild
+  if(!destination)return
+  for(const c of drawn){
+    await fly(recipient?'back':c.file,center($('deck')),center(destination),!recipient)
+    if(game!==token)return
+  }
+}
+function revealDraw(ev){
+  if(!ev||ev.recipient||!ev.drawn.length)return
+  const last=document.querySelector('[data-card="'+ev.drawn.at(-1).id+'"]')
+  if(last&&$('hand').classList.contains('long'))last.scrollIntoView({block:'nearest',inline:'nearest',behavior:motion?'smooth':'instant'})
+  if(last)animate(last,[{translate:'0 -9%'},{translate:'0 0'}],270)
 }
 async function takeTurn(cards,color){
   if(room)return roomAction(cards,color)
@@ -216,32 +311,11 @@ async function takeTurn(cards,color){
   $('notice').hidden=true
   const ev=move(state,cards,color)
   selected=[]
-  $('choices').hidden=true
-  $('turn').hidden=true
-  for(const c of cards){
-    const el=ev.player?seatCard(ev.player):document.querySelector('[data-card="'+c.id+'"]')
-    const a=center(el),b=center($('discard'))
-    el.style.visibility='hidden'
-    await fly(c.file,a,b,8)
-    if(game!==token)return
-    $('discard').insertAdjacentHTML('beforeend','<img class="card" alt="" src="'+img(c.file)+'">')
-  }
-  if(ev.drawn.length){
-    const destination=ev.recipient?seatCard(ev.recipient):[...$('hand').children].findLast(el=>{
-      const {x}=center(el)
-      return x>0&&x<board.clientWidth-el.offsetWidth/2
-    })||$('hand').firstChild
-    for(const c of ev.drawn){
-      await fly(ev.recipient?'back':c.file,center($('deck')),center(destination))
-      if(game!==token)return
-    }
-  }
+  await playEvent(ev,token)
+  if(game!==token)return
   busy=false
   render()
-  if(ev.drawn.length&&!ev.recipient){
-    const last=document.querySelector('[data-card="'+ev.drawn.at(-1).id+'"]')
-    if(last&&$('hand').classList.contains('long'))last.scrollIntoView({block:'nearest',inline:'nearest',behavior:motion?'smooth':'instant'})
-  }
+  revealDraw(ev)
   if(state.winner!==null)return openPanel('end')
   if(state.turn!==0){
     await delay(motion?940:640)
@@ -268,9 +342,21 @@ function start(mode){
   dealAnimation()
 }
 function dealAnimation(){
-  for(const [i,el] of [...$('hand').children].entries()){
-    if(motion&&el.animate)el.animate([{translate:'0 140%',opacity:0},{translate:'0 0',opacity:1}],{duration:350,delay:40*i,fill:'backwards',easing:'ease-out'})
-  }
+  if(!motion||!board.animate)return
+  const origin=center($('deck'))
+  const fans=[...board.querySelectorAll('.seat:not([hidden]) .fan'),$('hand')]
+  fans.forEach((fan,seat)=>{
+    for(const [i,el] of [...fan.children].entries()){
+      const target=center(el)
+      if(target.x>board.clientWidth)continue
+      const start=(origin.x-target.x)+'px '+(origin.y-target.y)+'px'
+      el.animate([
+        {translate:start,rotate:'-18deg',scale:'.64',opacity:0},
+        {opacity:1,offset:.24},
+        {translate:'0 0',rotate:'0deg',scale:'1',opacity:1}
+      ],{duration:350,delay:35*i+seat*36,fill:'backwards',easing:'cubic-bezier(.22,.7,.29,1)'})
+    }
+  })
 }
 function openPanel(key){
   if(busy)return notify('Зачекай, триває хід…')
@@ -297,7 +383,7 @@ function openPanel(key){
   $('content').innerHTML=html
   $('shade').hidden=false
   for(const el of board.children)if(el!==$('shade'))el.inert=true
-  if($('motion'))$('motion').onchange=e=>motion=e.target.checked
+  if($('motion'))$('motion').onchange=e=>setMotion(e.target.checked)
   $('modal').focus()
   animate($('modal'),[{transform:'scale(.95)',opacity:0},{transform:'scale(1)',opacity:1}],150)
 }
@@ -351,12 +437,6 @@ for(const emoji of ['😂','🔥','😎','😭','🤝']){
   $('reactions').append(b)
 }
 board.addEventListener('pointerdown',e=>{if(!e.target.closest('#react,#reactions'))hideReactions()})
-function phonePreview(on){
-  document.body.classList.toggle('phone',on)
-  control('phone',on?'screen':'phone',on?'На весь екран':'Перегляд на телефоні')
-}
-$('phone').onclick=()=>phonePreview(!document.body.classList.contains('phone'))
-phonePreview(location.search.includes('phone')&&innerWidth>580)
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     if(dialog)closePanel()
