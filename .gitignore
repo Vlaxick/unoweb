@@ -1,0 +1,24 @@
+# Local configuration
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*~
+
+# Generated output
+node_modules/
+dist/
+build/
+.next/
+.wrangler/
+coverage/
+*.tsbuildinfo
+*.log
+playwright-report/
+test-results/

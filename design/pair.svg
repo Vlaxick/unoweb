@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="470" viewBox="0 0 1200 470" role="img" aria-labelledby="title desc">
+  <title id="title">ВЖУХ! Дві сімки за хід</title>
+  <desc id="desc">На червону трійку кладемо спочатку червону сімку, а за нею синю. Активним стає синій колір.</desc>
+  <defs>
+    <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse">
+      <path d="M0 34V0H34" fill="none" stroke="white" stroke-opacity=".16" stroke-width="2"/>
+    </pattern>
+    <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r="2" fill="#161A3A" opacity=".19"/>
+    </pattern>
+    <g id="stock" stroke="#161A3A" stroke-width="6">
+      <rect x="4" y="9" width="180" height="270" rx="21" fill="#161A3A"/>
+      <rect width="180" height="270" rx="21" fill="#FFFDF3"/>
+      <rect x="10" y="10" width="160" height="250" rx="14" stroke-width="3"/>
+      <path d="M12 81L168 32V85L12 177Z" stroke="none" fill="white" opacity=".17"/>
+      <path d="M12 225L168 123V243Q168 258 154 258H26Q12 258 12 240Z" fill="url(#dots)" stroke="none"/>
+      <path d="M21 91L87 60 77 90 150 53 127 103 164 87 144 173 91 208 100 179 29 212 48 168 18 177 39 117Z" fill="#FFFDF3" stroke="none" opacity=".23"/>
+      <path d="M125 10H155Q170 10 170 25V55L125 10" stroke-width="3" fill="#FFFDF3"/>
+    </g>
+    <g id="three">
+      <path d="M-43-47Q-26-66 4-66C58-66 64-17 34-3 68 9 54 65 1 65Q-27 65-46 45L-27 21Q-17 33 0 33C23 33 22 12 3 12H-15V-15H1C20-15 20-35 2-35Q-14-35-25-24Z"/>
+    </g>
+    <path id="seven" d="M-48-62H50V-34Q10 14 9 63H-32Q-28 18 9-29H-48Z"/>
+    <g id="red"><circle r="9"/></g>
+    <g id="blue"><path d="M0-12L11 0 0 12-11 0Z"/></g>
+    <g id="spark"><path d="M0-28Q2-3 21 0Q2 2 0 28Q-2 2-21 0Q-2-3 0-28Z" fill="#FFFDF3"/></g>
+  </defs>
+  <rect width="1200" height="470" rx="25" fill="#2745EF"/>
+  <rect width="1200" height="470" rx="25" fill="url(#grid)"/>
+  <g fill="#FFFDF3" font-family="Arial, sans-serif" font-weight="700">
+    <g transform="translate(57 198) rotate(-6) skewX(-9)" font-size="111" letter-spacing="-3" stroke-linejoin="round">
+      <text y="11" stroke="#161A3A" stroke-width="17" fill="#161A3A">ВЖУХ!</text>
+      <text stroke="#161A3A" stroke-width="14">ВЖУХ!</text>
+      <text>ВЖУХ<tspan fill="#FFD342">!</tspan></text>
+    </g>
+    <text x="57" y="282" font-size="36">Дві сімки за хід</text>
+    <text x="58" y="327" font-size="24" font-weight="500">Перша збігається за кольором.</text>
+    <text x="58" y="361" font-size="24" font-weight="500">Друга змінює колір на синій.</text>
+  </g>
+  <use xlink:href="#spark" transform="translate(422 84) scale(.82)"/>
+  <use xlink:href="#spark" transform="translate(732 134) scale(.72)"/>
+  <use xlink:href="#spark" transform="translate(1102 54) scale(.55)"/>
+  <path d="M702 233Q730 217 763 229M750 209L766 229 745 242" stroke="#FFD342" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <g stroke-linejoin="round" stroke="#161A3A" stroke-width="7" fill="#FFFDF3">
+    <g transform="translate(575 238) rotate(-8)">
+      <use xlink:href="#stock" x="-90" y="-135" fill="#FF4961"/>
+      <use xlink:href="#three" transform="translate(2 7) skewX(-8)" fill="#161A3A"/>
+      <use xlink:href="#three" transform="skewX(-8)"/>
+      <g stroke-width="3">
+        <use xlink:href="#red" x="-57" y="-63"/>
+        <use xlink:href="#red" x="57" y="63"/>
+      </g>
+      <use xlink:href="#three" transform="translate(-57 -95) scale(.27)"/>
+      <use xlink:href="#three" transform="translate(57 95) scale(-.27)"/>
+    </g>
+    <g transform="translate(875 214) rotate(-9)">
+      <use xlink:href="#stock" x="-90" y="-135" fill="#FF4961"/>
+      <use xlink:href="#seven" transform="translate(2 7) skewX(-8)" fill="#161A3A"/>
+      <use xlink:href="#seven" transform="skewX(-8)"/>
+      <g stroke-width="3">
+        <use xlink:href="#red" x="-57" y="-63"/>
+        <use xlink:href="#red" x="57" y="63"/>
+      </g>
+      <use xlink:href="#seven" transform="translate(-57 -95) scale(.27)"/>
+      <use xlink:href="#seven" transform="translate(57 95) scale(-.27)"/>
+    </g>
+    <g transform="translate(1035 243) rotate(11)">
+      <use xlink:href="#stock" x="-90" y="-135" fill="#2495FF"/>
+      <use xlink:href="#seven" transform="translate(2 7) skewX(-8)" fill="#161A3A"/>
+      <use xlink:href="#seven" transform="skewX(-8)"/>
+      <g stroke-width="3">
+        <use xlink:href="#blue" x="-57" y="-63"/>
+        <use xlink:href="#blue" x="57" y="63"/>
+      </g>
+      <use xlink:href="#seven" transform="translate(-57 -95) scale(.27)"/>
+      <use xlink:href="#seven" transform="translate(57 95) scale(-.27)"/>
+    </g>
+  </g>
+  <path d="M776 94L752 63M790 83L779 45M762 111L727 93" stroke="#FFD342" stroke-width="9" stroke-linecap="round"/>
+  <use xlink:href="#spark" transform="translate(1127 355) scale(.85)"/>
+</svg>
