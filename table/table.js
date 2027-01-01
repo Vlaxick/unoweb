@@ -305,6 +305,7 @@ function closePanel(resume=true){
   if(!dialog||dialog==='end'&&resume)return
   dialog=null
   $('shade').hidden=true
+  $('shade').classList.remove('entry')
   for(const el of board.children)el.inert=false
   focusBefore?.focus({preventScroll:true})
   if(resume&&view==='play'&&!busy){

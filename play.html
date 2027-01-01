@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
   <meta name="theme-color" content="#043d32">
   <title>ВЖУХ! · Карткова гра з друзями</title>
   <link rel="icon" href="./assets/brand/icon.png">
@@ -20,6 +20,23 @@
 <div id="viewport">
   <main id="board" data-view="home" aria-label="ВЖУХ!">
     <div class="decor" aria-hidden="true">
+      <div class="sunburst"></div>
+      <svg class="shore" viewBox="0 0 1440 80" preserveAspectRatio="none">
+        <path d="M-8 -5H1448V42C1020 152 515-55-8 52Z" fill="#ffcf39" stroke="#18162e" stroke-width="6"/>
+      </svg>
+      <svg class="ribbon" viewBox="0 0 1440 500" preserveAspectRatio="none">
+        <defs><path id="sweep" d="M-80 325C277 22 607 540 990 319S1371 171 1550 40"/></defs>
+        <g fill="none">
+          <use href="#sweep" stroke="#18162e" stroke-width="143"/>
+          <use href="#sweep" stroke="#fff6dd" stroke-width="134"/>
+          <use href="#sweep" stroke="#f23b27" stroke-width="119"/>
+          <use href="#sweep" stroke="#ff9026" stroke-width="101" y="9"/>
+          <use href="#sweep" stroke="#ffcf39" stroke-width="82" y="18"/>
+          <use href="#sweep" stroke="#00a770" stroke-width="63" y="28"/>
+          <use href="#sweep" stroke="#1878eb" stroke-width="42" y="38"/>
+          <use href="#sweep" stroke="#302479" stroke-width="19" y="49"/>
+        </g>
+      </svg>
       <div class="scatter west">
         <img class="cut lower" src="assets/decks/pererva/yellow-boost.webp" alt="">
         <img class="cut upper" src="assets/decks/pererva/red-7.webp" alt="">
@@ -33,12 +50,12 @@
           <path id="spark" d="M0-22Q3-3 18 0Q3 3 0 22Q-3 3-18 0Q-3-3 0-22"/>
           <path id="dash" d="M0 0l-10-29 9-2 6 30zm-17 9L-40-8l6-7 21 20z"/>
         </defs>
-        <g fill="#ffd244">
+        <g fill="#18162e">
           <use href="#spark" x="297" y="120"/>
           <use href="#spark" x="1108" y="678"/>
           <use href="#spark" transform="translate(1340 413) scale(.68)"/>
-          <use href="#dash" transform="translate(406 472) rotate(76)"/>
-          <use href="#dash" transform="translate(990 455) scale(-1 1) rotate(80)"/>
+          <use href="#dash" transform="translate(343 306) rotate(76)"/>
+          <use href="#dash" transform="translate(1064 295) scale(-1 1) rotate(80)"/>
         </g>
         <g fill="#fff2ca">
           <use href="#spark" transform="translate(321 136) scale(.46)"/>
@@ -54,7 +71,7 @@
         <h1><img src="assets/brand/vzhukh.svg" width="1250" height="475" alt="ВЖУХ!"></h1>
         <p>Скинь усі карти першим!</p>
         <div class="menu">
-          <button class="chunk gold" data-act="create"><span data-glyph="add"></span>Створити кімнату</button>
+          <button class="chunk red" data-act="create"><span data-glyph="add"></span>Створити кімнату</button>
           <button class="chunk cream" data-act="join"><span data-glyph="hash"></span>Увійти за кодом</button>
           <button class="plain solo" data-act="quick"><span data-glyph="bot"></span>Грати з ботами</button>
         </div>
@@ -115,6 +132,7 @@
     <div id="reactions" hidden></div>
     <div id="notice" role="status" hidden></div>
     <div id="shade" hidden>
+      <img class="entry-brand" src="assets/brand/vzhukh.svg" alt="ВЖУХ!" width="1250" height="475">
       <section id="modal" role="dialog" aria-modal="true" aria-labelledby="heading" tabindex="-1">
         <button class="circle" id="close" aria-label="Закрити" data-icon="close"></button>
         <h1 id="heading"></h1>

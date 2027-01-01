@@ -1,5 +1,7 @@
 Object.assign(icons,{
   pen:'<path d="m4 16 12-12a3 3 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/>',
+  tick:'<path d="m5 12 5 5 9-10" stroke-width="3.8"/>',
+  enter:'<path d="M3 12h15m-6-6 6 6-6 6M16 3h5v18h-5"/>',
   add:'<path d="M12 4v16M4 12h16"/>',
   book:'<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>',
   hash:'<path d="m10 3-4 18M18 3l-4 18M4 9h17M3 15h17"/>',
@@ -17,7 +19,7 @@ const demoCode='247369'
 let invitation=location.hash.match(/^#room=(\d{6})$/)?.[1]
 const errorField='<div class="alert" role="alert"></div>'
 const host=()=>room?.owner===Rooms.id
-const demoNote=Rooms.supported?'Запроси гравців з інших вкладок цього браузера або додай ботів.':'У цьому браузері сховище недоступне. Можна грати з ботами.'
+const demoNote=Rooms.supported?'Додай ботів або відкрий запрошення в іншій вкладці цього браузера.':'У цьому браузері сховище недоступне. Можна грати з ботами.'
 function profileButton(){
   $('profile').innerHTML=avatar(profile.face)+'<span class="nick">'+html(profile.name)+'</span>'+icon('pen')
 }
@@ -49,7 +51,29 @@ function home(){
   $('profile').focus({preventScroll:true})
 }
 function field(){
-  return '<div class="fields"><label for="nickname">Твій нік</label><div class="field"><button type="button" id="faceButton" class="facepick" aria-label="Змінити аватар">'+avatar(profile.face)+icon('replay')+'</button><input name="nickname" type="text" id="nickname" value="'+html(profile.name)+'" autocomplete="nickname" maxlength="14" required></div></div>'
+  return '<div class="fields"><label for="nickname">Твій нік</label><div class="field"><button type="button" id="faceButton" class="facepick" aria-label="Змінити аватар">'+avatar(profile.face)+icon('replay')+'</button><input name="nickname" type="text" id="nickname" value="'+html(profile.name)+'" autocomplete="nickname" maxlength="14" placeholder="Введи нік" required></div></div>'
+}
+function seatPicker(){
+  const cards=['blue','green','red','yellow','blue'].map((color,i)=>{
+    const n=i+2
+    return `<label>
+      <input type="radio" name="capacity" value="${n}" aria-label="${n}" ${n===4?'checked':''}>
+      <span><img alt="" src="${img(color+'-'+n)}">${icon('tick')}</span>
+    </label>`
+  })
+  return `<fieldset><legend>Кількість місць</legend>
+    <div class="sizes">${cards.join('')}</div>
+  </fieldset>`
+}
+function codeField(){
+  return `<div class="fields">
+    <label for="codeInput">Код кімнати</label>
+    <div class="code-strip">
+      <div aria-hidden="true">${'<span></span>'.repeat(6)}</div>
+      <input id="codeInput" type="text" inputmode="numeric" autocomplete="off"
+        spellcheck="false" aria-describedby="codeHint" required>
+    </div>
+  </div>`
 }
 function showMenu(key){
   if(busy)return notify('Зачекай, триває хід…')
@@ -65,14 +89,15 @@ function showMenu(key){
       break
     case 'create':
       title='Нова кімната'
-      body=field()+'<fieldset><legend>Кількість місць</legend><div class="sizes">'+[2,3,4,5,6].map(n=>'<label><input type="radio" name="capacity" value="'+n+'" '+(n===4?'checked':'')+'><span>'+n+'</span></label>').join('')+'</div></fieldset><p class="smallprint">'+demoNote+'</p>'
-      submit='Створити кімнату'
+      body=field()+seatPicker()+'<p class="smallprint">'+demoNote+'</p>'
+      submit=icon('add')+'Створити кімнату'
       break
     case 'join':
-      title='Увійти за кодом'
-      body='<div class="fields"><label for="codeInput">Код кімнати</label><input id="codeInput" type="text" inputmode="numeric" autocomplete="off" placeholder="000000" required></div>'+field()+
-        '<div class="demo"><span>Немає коду?</span><button type="button" class="link" id="demo">Демокод '+demoCode+'</button></div><p class="smallprint">Код друга працює в іншій вкладці цього браузера. Демокод відкриває кімнату з ботами.</p>'
-      submit='Приєднатися'
+      title='Вхід за кодом'
+      body=codeField()+field()+
+        '<div class="demo"><span>Немає коду?</span><button type="button" class="link" id="demo">'+icon('bot')+'Демокод '+demoCode+'</button></div>'+
+        '<p class="smallprint" id="codeHint" role="status">Код діє в іншій вкладці цього браузера. Демокод відкриває кімнату з ботами.</p>'
+      submit=icon('enter')+'Приєднатися'
       break
     case 'rules':
       title='Як грати'
@@ -91,11 +116,20 @@ function showMenu(key){
       submit='Вийти на головну'
       break
   }
+  const entry=key==='create'||key==='join'
+  $('shade').classList.toggle('entry',entry)
   $('heading').textContent=title
+  if(entry){
+    const accent=document.createElement('em')
+    const split=title.indexOf(' ')+1
+    accent.textContent=title.slice(split)
+    $('heading').replaceChildren(title.slice(0,split),accent)
+  }
   $('close').hidden=false
-  $('content').innerHTML=submit?'<form id="menuForm">'+body+errorField+'<button class="chunk gold" type="submit">'+submit+'</button></form>':body
+  $('content').innerHTML=submit?'<form id="menuForm">'+body+errorField+'<button class="chunk '+(entry?'red':'gold')+'" type="submit">'+submit+'</button></form>':body
   $('shade').hidden=false
   for(const el of board.children)if(el!==$('shade'))el.inert=true
+  $('shade').scrollTop=0
   $('modal').scrollTop=0
   $('modal').focus()
   animate($('modal'),[{transform:'scale(.94)',opacity:0},{transform:'scale(1)',opacity:1}],175)
@@ -110,12 +144,17 @@ function showMenu(key){
     $('faceButton').onclick=()=>chooseFace((face+1)%portraits.length)
     for(const b of document.querySelectorAll('[data-face]'))b.onclick=()=>chooseFace(+b.dataset.face)
   }
+  if(entry){
+    $('menuForm').oninput=()=>$('menuForm').querySelector('.alert').textContent=''
+    $('nickname').onfocus=e=>{if(e.target.value===profile.name)e.target.select()}
+  }
   if($('codeInput')){
     const field=$('codeInput')
-    const hint=$('menuForm').querySelector('.smallprint')
+    const hint=$('codeHint')
     const initial=hint.textContent
     field.oninput=()=>{
-      field.value=field.value.replace(/\D/g,'').slice(0,6)
+      const digits=field.value.replace(/\D/g,'').slice(0,6)
+      if(field.value!==digits)field.value=digits
       const r=field.value.length===6&&Rooms.read(field.value)
       hint.textContent=initial
       if(field.value===demoCode)hint.textContent='За столом уже два боти. Ти вирішуєш, коли роздати карти.'
@@ -128,9 +167,22 @@ function showMenu(key){
         if(free>=0)chooseFace(free)
       }
     }
-    $('demo').onclick=()=>{field.value=demoCode;field.oninput();field.focus()}
+    function setCode(code){
+      field.value=code
+      field.dispatchEvent(new Event('input',{bubbles:true}))
+      field.select()
+    }
+    field.onpaste=e=>{
+      if(!e.clipboardData)return
+      const text=e.clipboardData.getData('text')
+      const code=text.match(/#room=(\d{6})/)?.[1]||text.replace(/\D/g,'')
+      if(code.length!==6)return
+      e.preventDefault()
+      setCode(code)
+    }
+    $('demo').onclick=()=>setCode(demoCode)
     if(invitation){field.value=invitation;field.oninput()}
-    if(innerWidth>600)(invitation?$('nickname'):field).focus()
+    if(board.clientWidth>600)(invitation?$('nickname'):field).focus()
   }
   if(key==='prefs'){
     $('motionOption').onchange=e=>{
@@ -165,7 +217,9 @@ function showMenu(key){
       closePanel(false)
       if(room&&['create','join'].includes(key))lobby()
     }catch(err){
-      form.querySelector('.alert').textContent=err.message
+      const alert=form.querySelector('.alert')
+      alert.textContent=err.message
+      alert.scrollIntoView({block:'nearest'})
     }finally{button.disabled=false}
   }
 }
@@ -195,7 +249,7 @@ function lobby(){
     '<div class="roomcode"><button class="copy-code" data-act="copy" aria-label="Скопіювати код '+code+'"><span class="digits">'+code+'</span>'+icon('copy')+'</button><button class="copy" data-act="share">'+icon('share')+'Запросити</button></div>'+
     '<p class="smallprint">'+(room.practice?'Демокімната. Ти керуєш роздачею. ': '')+'Відкрий посилання або введи код в іншій вкладці цього браузера.</p>'+
     '<div class="players"><h2>Гравці <span>'+players.length+' / '+capacity+'</span></h2><div class="people">'+seats.join('')+'</div></div>'+
-    (owner?'<button class="chunk gold" data-act="deal" '+(players.length<2?'disabled':'')+'>'+icon('stack')+'Роздати карти</button>':'<div class="wait-copy">Ведучий готує роздачу…</div>')+errorField+'</div>'
+    (owner?'<button class="chunk red" data-act="deal" '+(players.length<2?'disabled':'')+'>'+icon('stack')+'Роздати карти</button>':'<div class="wait-copy">Ведучий готує роздачу…</div>')+errorField+'</div>'
 }
 board.addEventListener('click',async e=>{
   const button=e.target.closest('[data-act],[data-remove]')
