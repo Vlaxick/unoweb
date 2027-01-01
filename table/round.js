@@ -10,7 +10,8 @@ function shuffle(list){
   }
   return list
 }
-function round(mode='intro'){
+function round(mode='intro',seats=4){
+  if(!Number.isInteger(seats)||seats<2||seats>6)throw Error('Від 2 до 6 гравців')
   const deck=[]
   function add(suit,kind,count){
     for(let i=0;i<count;i++)deck.push({suit,kind,id:deck.length,file:suit?suit+'-'+kind:'prism'})
@@ -20,12 +21,12 @@ function round(mode='intro'){
   shuffle(deck)
   const take=file=>deck.splice(deck.findIndex(c=>file?file===c.file:+c.kind>0),1)[0]
   const pile=mode==='shuffle'?[take()]:['yellow-3','blue-3','red-3'].map(take)
-  const hands=[[],[],[],[]]
+  const hands=Array.from({length:seats},()=>[])
   // The opening scene is a mid-round snapshot for testing a pair or an action.
   if(mode==='intro')hands[0]=['red-7','yellow-boost','blue-7','green-4','red-plus2','prism'].map(take)
   if(mode==='draw')hands[0]=['green-1','blue-5','yellow-6','green-reverse'].map(take)
-  const sizes=mode==='shuffle'?[6,6,6,6]:[mode==='long'?16:6,5,6,4]
-  hands.forEach((h,i)=>{if(!h.length)h.push(...deck.splice(0,sizes[i]))})
+  const sizes=mode==='shuffle'?Array(seats).fill(6):[mode==='long'?16:6,5,6,4]
+  hands.forEach((h,i)=>{if(!h.length)h.push(...deck.splice(0,sizes[i]??6))})
   return {hands,pile,deck,color:pile.at(-1).suit,turn:0,dir:1,winner:null,passes:0}
 }
 function botMove(r){
@@ -56,7 +57,7 @@ function move(r,cards,color){
   if(!cards.length){
     events.drawn=draw(r,player,1)
     r.passes=events.drawn.length?0:r.passes+1
-    if(r.passes===4)r.winner=-1
+    if(r.passes===r.hands.length)r.winner=-1
   }else{
     r.passes=0
     r.pile.push(...cards)
@@ -66,10 +67,13 @@ function move(r,cards,color){
       r.winner=player
       return events
     }
-    if(last.kind==='reverse')r.dir*=-1
+    if(last.kind==='reverse'){
+      if(r.hands.length===2)return events
+      r.dir*=-1
+    }
     if(last.kind==='boost')return events
   }
-  r.turn=(player+r.dir+4)%4
+  r.turn=(player+r.dir+r.hands.length)%r.hands.length
   if(last?.kind==='plus2'){
     events.recipient=r.turn
     events.drawn=draw(r,r.turn,2)
