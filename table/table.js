@@ -8,7 +8,7 @@ const img=file=>'assets/decks/pererva/'+file+'.webp'
 const label=c=>(c.suit?colors[suits.indexOf(c.suit)]+' · ':'')+(effects[c.kind]||c.kind)
 const hand=() => state.hands[0]
 const canDraw=()=>!hand().some(c=>legal(state,c))
-const dot=suit=>'<i class="dot" style="--suit:'+paints[suits.indexOf(suit)]+'"></i>'
+const dot=suit=>'<i aria-hidden="true" class="dot '+suit+'" style="--suit:'+paints[suits.indexOf(suit)]+'"></i>'
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 let state,selected=[],busy=false,sorted=false,motion=!reduced.matches
@@ -131,6 +131,27 @@ function renderHand(){
   }
   nodes.find(el=>el.dataset.card===keep)?.focus({preventScroll:true})
 }
+function renderSelection(){
+  const count=selected.length
+  const last=selected.at(-1)
+  const play=$('play')
+  const sequence=$('sequence')
+  sequence.hidden=count<2
+  sequence.replaceChildren()
+  if(!last)return
+  const action=count>1?'Зіграти '+count+' карти':last.kind==='prism'?'Обрати колір':'Зіграти карту'
+  play.setAttribute('aria-label',action)
+  play.setAttribute('aria-haspopup',last.kind==='prism'?'dialog':'false')
+  play.innerHTML=action
+  if(count>1){
+    sequence.setAttribute('aria-label',selected.map(label).join(' → '))
+    sequence.innerHTML=selected.map(c=>'<img class="card" alt="" src="'+img(c.file)+'">').join('<span aria-hidden="true">→</span>')
+    animate(sequence.lastElementChild,[{scale:'.5',rotate:'-16deg'},{scale:'1',rotate:'0deg'}],200)
+    const finish=colors[suits.indexOf(last.suit)]
+    play.innerHTML+='<small>Далі '+dot(last.suit)+finish.toLowerCase()+'</small>'
+    play.setAttribute('aria-description','Наступний колір — '+finish.toLowerCase())
+  }else play.removeAttribute('aria-description')
+}
 function update(){
   $('turn').hidden=!!selected.length
   $('choices').hidden=!selected.length
@@ -146,21 +167,23 @@ function update(){
   }
   $('deck').classList.toggle('draw-ready',mine&&canDraw())
   $('deck').setAttribute('aria-label','Взяти карту. Залишилось '+state.deck.length)
-  const end=selected.at(-1)
-  if(end)$('play').innerHTML=end.kind==='prism'?'Обрати колір':'Зіграти '+(selected.length===2?'пару':'карту')+' '+dot(end.suit)
+  renderSelection()
   for(const b of $('hand').children){
     const c=hand().find(c=>c.id===+b.dataset.card)
     const order=selected.indexOf(c)+1
     if(order&&!b.classList.contains('chosen'))animate(b,[{rotate:'-3deg'},{rotate:'1.7deg',offset:.6},{rotate:'0deg'}],230)
     b.classList.toggle('chosen',order>0)
-    const match=selected.length===1&&pair(selected[0],c)
-    const ready=mine&&legal(state,c)
+    const match=canExtend(selected,c)
+    const duplicate=order===0&&Number(c.kind)>0&&selected.some(a=>c.file===a.file)
+    const ready=mine&&legal(state,c)&&!duplicate
     b.classList.toggle('match',match)
     b.classList.toggle('ready',ready&&!order&&!match)
     b.classList.toggle('dim',mine&&!ready&&!order&&!match)
-    b.dataset.order=order
     b.setAttribute('aria-pressed',!!order)
-    b.title=label(c)+(mine&&!legal(state,c)&&!pair(selected[0],c)?' · Не підходить':'')
+    const hint=order?'Прибрати з ходу':match?'Додати до ходу':duplicate?'Цей колір уже вибрано':
+      !mine?'Зачекай свого ходу':!ready?'Не підходить':selected.length?'Замінити вибір':'Вибрати карту'
+    b.title=label(c)+' · '+hint
+    b.setAttribute('aria-description',hint)
   }
 }
 function render(){
@@ -178,9 +201,13 @@ function render(){
 function pick(c){
   if(busy||state.turn!==0||state.winner!==null)return
   $('notice').hidden=true
-  if(selected.includes(c))selected=selected.slice(0,selected.indexOf(c))
-  else if(pair(selected[0],c))selected=[selected[0],c]
-  else if(legal(state,c))selected=[c]
+  if(selected.includes(c)){
+    selected=selected.filter(card=>card!==c)
+    if(selected.length&&!legal(state,selected[0]))selected=[]
+  }else if(canExtend(selected,c))selected.push(c)
+  else if(Number(c.kind)>0&&selected.some(a=>a.file===c.file)){
+    return notify('Цей колір уже є в ході')
+  }else if(legal(state,c))selected=[c]
   else{
     const match=hand().find(a=>legal(state,a)&&pair(a,c))
     return notify(canDraw()?'Візьми карту з колоди':match?'Спочатку обери '+label(match):'Обери той самий колір або знак')
@@ -263,7 +290,7 @@ function impact(){
 async function playEvent(ev,token){
   $('choices').hidden=true
   const {player,recipient,cards,drawn}=ev
-  const action=cards.length===2?'Пара!':!cards.length?'Добір':effects[cards[0].kind]
+  const action=cards.length>1?['','','Пара!','Трійка!','Четвірка!'][cards.length]:!cards.length?'Добір':effects[cards[0].kind]
   $('turn').hidden=!action
   if(action){
     $('turn').textContent=action
@@ -358,6 +385,27 @@ function dealAnimation(){
     }
   })
 }
+function prismChoices(){
+  const forms={one:'карта',few:'карти',many:'карт'}
+  const plural=new Intl.PluralRules('uk')
+  const choices=suits.map((s,i)=>{
+    const count=hand().filter(c=>c.suit===s).length
+    const form=forms[plural.select(count)]
+    const detail=count?count+' '+form+' в руці':'Немає в руці'
+    return `<button data-do="${s}" aria-label="${colors[i]}" aria-description="${detail}">
+      <svg class="flow" aria-hidden="true" viewBox="0 0 200 120" preserveAspectRatio="none">
+        <path d="M-30 86C85 -36 133 167 233 8" fill="none" stroke="currentColor" stroke-width="88"/>
+        <path d="M-30 86C85 -36 133 167 233 8" fill="none" stroke="var(--light)" stroke-width="39"/>
+        <path d="M-30 86C85 -36 133 167 233 8" fill="none" stroke="currentColor" stroke-width="18"/>
+      </svg>
+      <span class="mark">${dot(s)}</span>
+      <span class="suit-name">${colors[i]}<small>${detail}</small></span>
+    </button>`
+  })
+  return `<div class="prism-lead"><img class="card" alt="Призма" src="${img('prism')}">
+    <p>Яким кольором ходитиме наступний гравець?</p></div>
+    <div class="colors">${choices.join('')}</div>`
+}
 function openPanel(key){
   if(busy)return notify('Зачекай, триває хід…')
   focusBefore=document.activeElement
@@ -367,23 +415,25 @@ function openPanel(key){
   let heading='',html=''
   if(key==='help'){
     heading='Як грати'
-    html='<p>Першим скинь усі карти. </p><p>Обери карту такого ж кольору або з тим самим знаком, що й на столі. Додай другу того ж числа іншого кольору, щоб зіграти пару. Повторний дотик скасує вибір.</p><p>Немає ходу? Натисни на закриту колоду. Після добору хід переходить далі.</p><p><b>Ривок</b> дає ще один хід. <b>Розворот</b> змінює напрямок. Удвох ти ходиш ще раз. <b>+2</b> додає наступному гравцю дві карти. <b>Призма</b> дозволяє обрати колір.</p><button class="primary" data-do="close">До столу</button>'
+    html='<p>Першим скинь усі карти. </p><p>Обери карту такого ж кольору або з тим самим знаком, що й на столі. За один хід можна зіграти до чотирьох карт з однаковим числом. Кожен колір — лише раз. Натискай карти з плюсом у потрібному порядку. Остання задає колір. Повторний дотик прибирає карту.</p><p>Немає ходу? Натисни на закриту колоду. Після добору хід переходить далі.</p><p><b>Ривок</b> дає ще один хід. <b>Розворот</b> змінює напрямок. Удвох ти ходиш ще раз. <b>+2</b> додає наступному гравцю дві карти. <b>Призма</b> дозволяє обрати колір.</p><button class="primary" data-do="close">До столу</button>'
   }else if(key==='settings'){
     heading='За столом'
-    html='<p>Прототип на чотирьох. Софія, Макс і Даня ходять автоматично.</p><label class="row">Анімації<input id="motion" type="checkbox" '+(motion?'checked':'')+'></label><p><b>Почати нову роздачу</b></p><button class="primary" data-do="intro">Початкова сцена</button><button class="secondary" data-do="shuffle">Перетасувати карти</button><button class="secondary" data-do="long">Довга рука · 16 карт</button><button class="secondary" data-do="draw">Спробувати добір</button>'
+    html='<p>Прототип на чотирьох. Софія, Макс і Даня ходять автоматично.</p><label class="row">Анімації<input id="motion" type="checkbox" '+(motion?'checked':'')+'></label><p><b>Почати нову роздачу</b></p><button class="primary" data-do="intro">Початкова сцена</button><button class="secondary" data-do="shuffle">Перетасувати карти</button><button class="secondary" data-do="sevens">Чотири сімки</button><button class="secondary" data-do="long">Довга рука · 16 карт</button><button class="secondary" data-do="draw">Спробувати добір</button>'
   }else if(key==='prism'){
-    heading='Твій колір'
-    html='<div class="colors">'+suits.map((s,i)=>'<button data-do="'+s+'" style="background:'+paints[i]+'">'+colors[i]+'</button>').join('')+'</div>'
+    heading='Обери колір'
+    html=prismChoices()
   }else{
     heading=state.winner===0?'Твоя перемога!':state.winner<0?'Нічия':'Перемога · '+names[state.winner]
     html='<p>Остання карта — '+label(topCard(state))+'</p><button class="primary" data-do="shuffle">Реванш</button><button class="secondary" data-do="intro">Початкова сцена</button>'
   }
   if(room&&(key==='end'||key==='settings'))html=(key==='end'?'<p>Остання карта — '+label(topCard(state))+'</p>':'')+roomControls()
+  $('modal').classList.toggle('prism-picker',key==='prism')
   $('heading').textContent=heading
   $('content').innerHTML=html
   $('shade').hidden=false
   for(const el of board.children)if(el!==$('shade'))el.inert=true
   if($('motion'))$('motion').onchange=e=>setMotion(e.target.checked)
+  $('modal').scrollTop=0
   $('modal').focus()
   animate($('modal'),[{transform:'scale(.95)',opacity:0},{transform:'scale(1)',opacity:1}],150)
 }
@@ -392,6 +442,7 @@ function closePanel(resume=true){
   dialog=null
   $('shade').hidden=true
   $('shade').classList.remove('entry')
+  $('modal').classList.remove('prism-picker')
   for(const el of board.children)el.inert=false
   focusBefore?.focus({preventScroll:true})
   if(resume&&view==='play'&&!busy){

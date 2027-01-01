@@ -47,7 +47,7 @@ test('reverse and boost change turn correctly',()=>{
 })
 test('every scene matches the manifest and conserves all 92 cards',()=>{
   const files=manifest.faces.flatMap(c=>Array(c.copies).fill(c.file)).sort()
-  for(const mode of ['shuffle','draw','intro','long']){
+  for(const mode of ['shuffle','draw','intro','long','sevens']){
     for(let n=0;n<25;n++){
       const r=round(mode)
       const all=()=>[...r.hands.flat(),...r.pile,...r.deck]
@@ -60,4 +60,44 @@ test('every scene matches the manifest and conserves all 92 cards',()=>{
       assert.notEqual(r.winner,null)
     }
   }
+})
+
+test('three or four sevens go down in click order and cost one turn',()=>{
+  for(const order of [[0,2,1],[0,3,1,2]]){
+    const r=round('sevens')
+    const cards=order.map(i=>r.hands[0][i])
+    const ev=move(r,cards)
+    assert.deepEqual(r.pile.slice(-cards.length),cards)
+    assert.deepEqual(ev.cards,cards)
+    assert.equal(r.color,cards.at(-1).suit)
+    assert.equal(r.hands[0].length,6-cards.length)
+    assert.equal(r.turn,1)
+  }
+})
+test('a repeated suit, duplicate card, mixed number or illegal opener rejects the entire move',()=>{
+  const r=round('sevens'),[red,blue,green,yellow,copy,prism]=r.hands[0]
+  const other=r.deck.find(c=>c.kind==='4')
+  r.hands[0].push(other)
+  const before=structuredClone(r)
+  for(const group of [[red,blue,copy],[red,blue,red],[red,blue,green,yellow,copy],
+    [red,blue,prism],[red,blue,other],[blue,red,green],[red,blue,undefined]]){
+    assert.throws(()=>move(r,group),/Неможливий хід/)
+    assert.deepEqual(r,before)
+  }
+})
+test('bots can finish with a series and leave the extra copy out',()=>{
+  const r=round('sevens')
+  const play=botMove(r)
+  assert.deepEqual(play.map(c=>c.suit),['red','blue','green','yellow'])
+  r.hands[0]=play.slice(0,3)
+  move(r,botMove(r))
+  assert.equal(r.winner,0)
+  assert.equal(r.color,'green')
+  assert.equal(r.hands[0].length,0)
+})
+test('action cards never form a series',()=>{
+  const r=round()
+  const a=r.hands[0][4],b=r.deck.find(c=>c.file==='blue-plus2')
+  r.hands[0].push(b)
+  assert.throws(()=>move(r,[a,b]))
 })
