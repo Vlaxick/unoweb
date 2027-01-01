@@ -6,7 +6,7 @@ import sharp from 'sharp'
 
 const night = '#16142d', paper = '#fff7db', yellow = '#ffce24'
 const red = '#f53b29', cherry = '#bd1e32'
-export const motto = 'Хто тут казав «на одну»?'
+export const motto = 'Скинь усі карти першим!'
 
 const path = (d,fill=night) => '<path d="'+d+'" fill="'+fill+'"/>'
 const line = (d,stroke,width) => '<path d="'+d+'" fill="none" stroke="'+stroke+'" stroke-width="'+width+'"/>'
