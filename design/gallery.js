@@ -35,7 +35,7 @@
     viewer.innerHTML=`
     <div class="dv-head">
       <img src="${assets.href}brand/card.svg" alt="">
-      <h1 id="deck-name">Колода «Перерва»</h1>
+      <h1 id="deck-name">Колода «Хвиля»</h1>
       <span class="dv-total">92 карти <b>✦</b> 4 кольори</span>
       ${page?'':'<button class="dv-close" aria-label="Закрити колоду" autofocus>'+icon('close')+'</button>'}
     </div>

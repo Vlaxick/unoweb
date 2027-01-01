@@ -14,7 +14,7 @@ for(const [suit,kind] of cards) {
   await writeFile(folder+name,image)
   entries.push({suit: suit==='black'?null:suit,kind,file:name,copies:kind==='prism'?4:kind==='back'?0:2})
 }
-const deck={name:'Перерва',width:600,height:900,back:entries.pop().file,faces:entries}
+const deck={name:'Хвиля',width:600,height:900,back:entries.pop().file,faces:entries}
 if(deck.faces.length!==45||deck.faces.reduce((sum,c)=>sum+c.copies,0)!==92)throw Error('Deck size mismatch')
 await writeFile(folder+'deck.json',JSON.stringify(deck,null,2)+'\n')
 console.log('Built 45 faces and one back')
