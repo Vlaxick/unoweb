@@ -406,6 +406,18 @@ function prismChoices(){
     <p>Яким кольором ходитиме наступний гравець?</p></div>
     <div class="colors">${choices.join('')}</div>`
 }
+function resultPanel(){
+  const winner=state.winner
+  const isWin=winner===0, isDraw=winner<0
+  const last=topCard(state)
+  const subtitle=isWin?'Ти першим позбувся всіх карт':isDraw?'Цього разу переможця немає':html(names[winner])+' першим позбувся всіх карт'
+  const title=isWin?'Твоя перемога!':isDraw?'Нічия!':'Цього разу не твоя'
+  const controls=room?roomControls():'<button class="primary" data-do="shuffle">Реванш <span aria-hidden="true">↗</span></button><button class="secondary" data-do="intro">Початкова сцена</button>'
+  return {title, body:`<div class="result-art" aria-hidden="true"><span class="result-spark one">✦</span><span class="result-spark two">✳</span><div class="result-rays"></div><img class="result-card card" src="${img(last.file)}" alt=""></div>
+    <div class="result-copy"><span class="result-kicker">${isWin?'ГАРНА ГРА!':isDraw?'ГАРНА ПАРТІЯ':'ГАРНА ПАРТІЯ'}</span><p class="result-subtitle">${subtitle}</p>
+    <div class="result-last"><span>ОСТАННЯ КАРТА</span><strong>${html(label(last))}</strong></div>
+    <div class="result-actions">${controls}</div></div>`}
+}
 function openPanel(key){
   if(busy)return notify('Зачекай, триває хід…')
   focusBefore=document.activeElement
@@ -423,11 +435,14 @@ function openPanel(key){
     heading='Обери колір'
     html=prismChoices()
   }else{
-    heading=state.winner===0?'Твоя перемога!':state.winner<0?'Нічия':'Перемога · '+names[state.winner]
-    html='<p>Остання карта — '+label(topCard(state))+'</p><button class="primary" data-do="shuffle">Реванш</button><button class="secondary" data-do="intro">Початкова сцена</button>'
+    const result=resultPanel()
+    heading=result.title
+    html=result.body
   }
-  if(room&&(key==='end'||key==='settings'))html=(key==='end'?'<p>Остання карта — '+label(topCard(state))+'</p>':'')+roomControls()
+  if(room&&key==='settings')html=roomControls()
   $('modal').classList.toggle('prism-picker',key==='prism')
+  $('modal').classList.toggle('result-modal',key==='end')
+  $('modal').classList.toggle('result-win',key==='end'&&state.winner===0)
   $('heading').textContent=heading
   $('content').innerHTML=html
   $('shade').hidden=false
@@ -442,7 +457,7 @@ function closePanel(resume=true){
   dialog=null
   $('shade').hidden=true
   $('shade').classList.remove('entry')
-  $('modal').classList.remove('prism-picker')
+  $('modal').classList.remove('prism-picker','result-modal','result-win')
   for(const el of board.children)el.inert=false
   focusBefore?.focus({preventScroll:true})
   if(resume&&view==='play'&&!busy){
