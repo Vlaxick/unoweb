@@ -70,14 +70,18 @@ function renderSeats(){
     const oldCount=seat.querySelector('.count')?.textContent
     seat.setAttribute('aria-label',names[i]+', карт: '+count+(state.turn===i?', зараз ходить':''))
     seat.setAttribute('role','group')
-    let backs=''
-    for(let j=0;j<visible;j++){
-      const n=j-(visible-1)/2
-      const t=n*Math.min(1,4/Math.max(1,visible-1))
-      backs+='<img class="card" alt="" src="'+img('back')+'" style="--shift:'+t*42+'%;--tilt:'+t*10+'deg;--rise:'+t*t*3.3+'%">'
+    const key=JSON.stringify([names[i],faces[i],count])
+    if(seat.dataset.player!==key||seat.querySelector('.fan .played')){
+      seat.dataset.player=key
+      let backs=''
+      for(let j=0;j<visible;j++){
+        const n=j-(visible-1)/2
+        const t=n*Math.min(1,4/Math.max(1,visible-1))
+        backs+='<img class="card" alt="" src="'+img('back')+'" style="--shift:'+t*42+'%;--tilt:'+t*10+'deg;--rise:'+t*t*3.3+'%">'
+      }
+      seat.innerHTML=(i?'<div class="fan">'+backs+'</div>':'')+
+        '<div class="identity">'+avatar(faces[i])+'<span class="player-name">'+html(names[i])+'</span>'+'<span class="count'+(count===1?' last':'')+'" aria-label="Карт: '+count+'">'+icon('stack')+count+'</span></div>'
     }
-    seat.innerHTML=(i?'<div class="fan">'+backs+'</div>':'')+
-      '<div class="identity">'+avatar(faces[i])+'<span class="player-name">'+html(names[i])+'</span>'+'<span class="count'+(count===1?' last':'')+'" aria-label="Карт: '+count+'">'+icon('stack')+count+'</span></div>'
     if(state.turn===i&&previous!==seat){
       animate(seat.querySelector('.identity'),[
         {scale:'.92',rotate:'-3deg'},{scale:'1.08',rotate:'2deg',offset:.55},{scale:'1',rotate:'0deg'}
@@ -110,23 +114,27 @@ function layout(){
 }
 function renderHand(){
   const keep=document.activeElement?.dataset.card
-  const old=new Map([...$('hand').children].map(el=>[el.dataset.card,center(el)]))
+  const current=[...$('hand').children]
   const source=sorted?[...hand()].sort((a,b)=>suits.indexOf(a.suit)-suits.indexOf(b.suit)||kinds.indexOf(a.kind)-kinds.indexOf(b.kind)):hand()
+  // Room snapshots replace card objects even if the visible hand is unchanged.
+  if(current.length===source.length&&current.every((el,i)=>+el.dataset.card===source[i].id&&!el.classList.contains('played')))return
+  const old=new Map(motion?current.map(el=>[el.dataset.card,center(el)]):[])
   const nodes=source.map(c=>{
     const el=document.createElement('button')
     el.className='held card'
     el.dataset.card=c.id
     el.setAttribute('aria-label',label(c))
     el.innerHTML='<img draggable="false" alt="" class="card" src="'+img(c.file)+'">'
-    el.onclick=()=>pick(c)
+    el.onclick=()=>pick(hand().find(card=>card.id===+el.dataset.card))
     return el
   })
   $('hand').replaceChildren(...nodes)
   layout()
-  if(motion)for(const el of nodes){
+  const positions=motion&&old.size?nodes.map(center):[]
+  if(motion)for(const [i,el] of nodes.entries()){
     const before=old.get(el.dataset.card)
     if(!before)continue
-    const after=center(el)
+    const after=positions[i]
     animate(el,[{translate:(before.x-after.x)+'px '+(before.y-after.y)+'px'},{translate:'0 0'}],290)
   }
   nodes.find(el=>el.dataset.card===keep)?.focus({preventScroll:true})
@@ -190,9 +198,21 @@ function render(){
   renderSeats()
   renderHand()
   $('remaining').textContent=state.deck.length
-  $('discard').innerHTML=state.pile.slice(-3).map(c=>'<img class="card" src="'+img(c.file)+'" alt="'+label(c)+'">').join('')
+  const pile=state.pile.slice(-3)
+  const discard=$('discard')
+  while(discard.children.length>pile.length)discard.firstChild.remove()
+  pile.forEach((card,i)=>{
+    const node=discard.children[i]
+    if(node?.getAttribute('src')===img(card.file))return
+    const face=new Image()
+    face.className='card'
+    face.src=img(card.file)
+    face.alt=label(card)
+    if(node)node.replaceWith(face)
+    else discard.append(face)
+  })
   $('colorTag').hidden=topCard(state).kind!=='prism'
-  $('colorTag').innerHTML=dot(state.color)+' '+colors[suits.indexOf(state.color)]
+  if(!$('colorTag').hidden)$('colorTag').innerHTML=dot(state.color)+colors[suits.indexOf(state.color)]
   const dir=document.querySelector('.direction')
   dir.style.scale=state.dir+' 1'
   dir.setAttribute('aria-label',state.dir===1?'За годинниковою стрілкою':'Проти годинникової стрілки')
@@ -241,7 +261,7 @@ function animate(el,keys,duration){
 function center(el){
   const {left,top,width,height}=el.getBoundingClientRect()
   const boardRect=board.getBoundingClientRect()
-  return {x:left+width/2-boardRect.left,y:top+height/2-boardRect.top,w:el.offsetWidth}
+  return {x:left+width/2-boardRect.left,y:top+height/2-boardRect.top,w:el.offsetWidth,boardHeight:boardRect.height}
 }
 // Back-facing cards turn over halfway through the flight. A rival's draw stays hidden.
 async function fly(art,from,to,reveal=false,angle=0){
@@ -254,33 +274,28 @@ async function fly(art,from,to,reveal=false,angle=0){
   el.style.width=to.w+'px'
   el.style.left=to.x-to.w/2+'px'
   el.style.top=to.y-to.w*.75+'px'
-  el.style.visibility='hidden'
   board.append(el)
-  const front=el.firstChild
-  if(!front.complete)await Promise.race([front.decode().catch(()=>{}),delay(160)])
   const dx=from.x-to.x,dy=from.y-to.y
   const bend=dx>0?1:-1
-  const lift=Math.min(56,board.clientHeight*.065)
+  const lift=Math.min(56,to.boardHeight*.065)
   const pose=(x,y,roll,flip,size)=>({
     transform:`perspective(900px) translate(${x}px,${y}px) rotate(${roll}deg) rotateY(${flip}deg) scale(${size})`
   })
-  el.style.visibility='visible'
   const start=from.w/to.w
   await el.animate([
     pose(dx,dy,from.angle||0,reveal?180:0,start),
     {...pose(dx*.53+bend*lift*.42,dy*.5-lift,bend*13,reveal?82:0,Math.max(1,start)*1.08),offset:.48},
     pose(0,0,angle,0,1)
-  ],{duration:reveal?440:345,easing:'cubic-bezier(.36,.03,.22,1)'}).finished.catch(()=>{})
+  ],{duration:reveal?330:260,easing:'cubic-bezier(.22,.15,.24,1)'}).finished.catch(()=>{})
   el.remove()
 }
 function seatCard(i){
-  const cards=[...$('p'+i).querySelectorAll('.fan img')].filter(el=>!el.style.visibility)
+  const cards=[...$('p'+i).querySelectorAll('.fan img')].filter(el=>!el.classList.contains('played'))
   return cards[Math.floor(cards.length/2)]||$('p'+i)
 }
-function impact(){
+function impact(point){
   const spark=document.createElement('span')
   spark.className='impact'
-  const point=center($('discard'))
   spark.style.left=point.x+'px'
   spark.style.top=point.y+'px'
   board.append(spark)
@@ -290,6 +305,7 @@ function impact(){
 async function playEvent(ev,token){
   $('choices').hidden=true
   const {player,recipient,cards,drawn}=ev
+  if(!recipient&&drawn.length)prepareFaces(drawn)
   const action=cards.length>1?['','','Пара!','Трійка!','Четвірка!'][cards.length]:!cards.length?'Добір':effects[cards[0].kind]
   $('turn').hidden=!action
   if(action){
@@ -298,38 +314,61 @@ async function playEvent(ev,token){
     animate($('turn'),[{scale:'.7',opacity:0},{scale:'1.1',opacity:1,offset:.6},{scale:'1'}],240)
   }
   $('deck').classList.remove('draw-ready')
-  for(const c of cards){
+  const target=center($('discard'))
+  // Start each card on a short beat, then settle the whole move before advancing.
+  await Promise.all(cards.map(async(c,i)=>{
+    if(i&&motion)await delay(i*105)
+    if(game!==token)return
     const el=player?seatCard(player):document.querySelector('[data-card="'+c.id+'"]')
     if(el){
       const from=center(player?el:el.firstChild)
       from.angle=parseFloat(el.style.getPropertyValue(player?'--tilt':'--a'))
-      el.style.visibility='hidden'
-      await fly(c.file,from,center($('discard')),!!player,8)
+      el.classList.add('played')
+      await fly(c.file,from,target,!!player,8)
     }
     if(game!==token)return
-    $('discard').insertAdjacentHTML('beforeend','<img class="card" alt="" src="'+img(c.file)+'">')
-    if(motion){
-      impact()
+    $('colorTag').hidden=true
+    const face=new Image()
+    face.className='card'
+    face.src=img(c.file)
+    face.alt=label(c)
+    $('discard').append(face)
+    if($('discard').children.length>3)$('discard').firstChild.remove()
+    if(motion&&i===cards.length-1){
+      impact(target)
       animate($('discard'),[{scale:'.95'},{scale:'1.035',offset:.45},{scale:'1'}],185)
     }
-  }
-  if(!drawn.length)return
+  }))
+  if(game!==token||!drawn.length)return
   const handRect=$('hand').getBoundingClientRect()
   const destination=recipient?seatCard(recipient):[...$('hand').children].findLast(el=>{
     const rect=el.getBoundingClientRect()
     return rect.left>=handRect.left&&rect.right<=handRect.right
   })||$('hand').firstChild
   if(!destination)return
-  for(const c of drawn){
-    await fly(recipient?'back':c.file,center($('deck')),center(destination),!recipient)
-    if(game!==token)return
-  }
+  const from=center($('deck')),to=center(destination)
+  await Promise.all(drawn.map(async(c,i)=>{
+    if(i&&motion)await delay(i*105)
+    if(game===token)await fly(recipient?'back':c.file,from,to,!recipient)
+  }))
 }
 function revealDraw(ev){
   if(!ev||ev.recipient||!ev.drawn.length)return
   const last=document.querySelector('[data-card="'+ev.drawn.at(-1).id+'"]')
   if(last&&$('hand').classList.contains('long'))last.scrollIntoView({block:'nearest',inline:'nearest',behavior:motion?'smooth':'instant'})
   if(last)animate(last,[{translate:'0 -9%'},{translate:'0 0'}],270)
+}
+// Decode upcoming faces without blocking the start of a flight.
+function prepareFaces(cards){
+  if(motion)for(const card of cards){
+    const face=new Image()
+    face.src=img(card.file)
+    face.decode().catch(()=>{})
+  }
+}
+function prepareBotTurn(match){
+  prepareFaces(botMove(match))
+  return motion?510:400
 }
 async function takeTurn(cards,color){
   if(room)return roomAction(cards,color)
@@ -345,7 +384,7 @@ async function takeTurn(cards,color){
   revealDraw(ev)
   if(state.winner!==null)return openPanel('end')
   if(state.turn!==0){
-    await delay(motion?940:640)
+    await delay(prepareBotTurn(state))
     if(token!==game||dialog||state.turn===0)return
     bot()
   }
@@ -408,15 +447,33 @@ function prismChoices(){
 }
 function resultPanel(){
   const winner=state.winner
-  const isWin=winner===0, isDraw=winner<0
+  const draw=winner<0,win=winner===0
   const last=topCard(state)
-  const subtitle=isWin?'Ти першим позбувся всіх карт':isDraw?'Цього разу переможця немає':html(names[winner])+' першим позбувся всіх карт'
-  const title=isWin?'Твоя перемога!':isDraw?'Нічия!':'Цього разу не твоя'
-  const controls=room?roomControls():'<button class="primary" data-do="shuffle">Реванш <span aria-hidden="true">↗</span></button><button class="secondary" data-do="intro">Початкова сцена</button>'
-  return {title, body:`<div class="result-art" aria-hidden="true"><span class="result-spark one">✦</span><span class="result-spark two">✳</span><div class="result-rays"></div><img class="result-card card" src="${img(last.file)}" alt=""></div>
-    <div class="result-copy"><span class="result-kicker">${isWin?'ГАРНА ГРА!':isDraw?'ГАРНА ПАРТІЯ':'ГАРНА ПАРТІЯ'}</span><p class="result-subtitle">${subtitle}</p>
-    <div class="result-last"><span>ОСТАННЯ КАРТА</span><strong>${html(label(last))}</strong></div>
-    <div class="result-actions">${controls}</div></div>`}
+  const title=draw?'Нічия!':win?'Твоя перемога!':'Поразка!'
+  const note=draw?'Ніхто більше не може ходити.':win?'У тебе не залишилося карт.':'Виграє <b>'+html(names[winner])+'</b>!'
+  const controls=room?roomControls():
+    '<button class="primary" data-do="shuffle">'+icon('replay')+'Реванш</button><button class="secondary" data-do="home">До меню</button>'
+  const crown=`<svg class="crown" viewBox="0 0 90 60" fill="#ffce30" stroke="#18162e" stroke-width="4" stroke-linejoin="round">
+    <path d="M17 51 6 12l23 15L45 4l16 23 23-15-11 39Z"/>
+    <rect x="15" y="43" width="60" height="12" rx="5" fill="#ff9d24"/>
+    <path d="m45 19 7 10-7 9-7-9Z" fill="#f34029" stroke-width="3"/>
+    <circle cx="7" cy="12" r="5"/><circle cx="83" cy="12" r="5"/></svg>`
+  return {title,body:`
+    <div class="finish-art" aria-hidden="true">
+      <svg class="finish-stripe" viewBox="0 0 480 108" preserveAspectRatio="none">
+        ${['#18162e','#ffefd2','#f2392b','#ffcc26','#07ba78','#118aff','#18162e'].map((color,i)=>
+          `<path d="M-10 13 Q110 105 240 53 T490 70" transform="translate(0 ${i*7})" fill="none" stroke="${color}" stroke-width="8"/>`).join('')}
+      </svg>
+      <span class="finish-badge">${draw?icon('stack'):avatar(faces[winner])+crown}</span>
+    </div>
+    <div class="finish-body">
+      <p class="finish-note">${note}</p>
+      <div class="finish-card">
+        <img class="card" src="${img(last.file)}" alt="">
+        <div><small>Остання карта</small><strong>${label(last)}</strong></div>
+      </div>
+      <div class="finish-actions">${controls}</div>
+    </div>`}
 }
 function openPanel(key){
   if(busy)return notify('Зачекай, триває хід…')
@@ -442,7 +499,7 @@ function openPanel(key){
   if(room&&key==='settings')html=roomControls()
   $('modal').classList.toggle('prism-picker',key==='prism')
   $('modal').classList.toggle('result-modal',key==='end')
-  $('modal').classList.toggle('result-win',key==='end'&&state.winner===0)
+  if(key==='end')$('modal').dataset.outcome=state.winner<0?'draw':state.winner===0?'win':'loss'
   $('heading').textContent=heading
   $('content').innerHTML=html
   $('shade').hidden=false
@@ -450,6 +507,11 @@ function openPanel(key){
   if($('motion'))$('motion').onchange=e=>setMotion(e.target.checked)
   $('modal').scrollTop=0
   $('modal').focus()
+  if(key==='end'){
+    animate($('modal'),[{transform:'translateY(18px) scale(.94)',opacity:0},{transform:'none',opacity:1}],220)
+    animate($('modal').querySelector('.finish-badge'),[{transform:'scale(.6) rotate(-14deg)'},{transform:'scale(1.08)',offset:.68},{transform:'none'}],420)
+    return
+  }
   animate($('modal'),[{transform:'scale(.95)',opacity:0},{transform:'scale(1)',opacity:1}],150)
 }
 function closePanel(resume=true){
@@ -457,7 +519,8 @@ function closePanel(resume=true){
   dialog=null
   $('shade').hidden=true
   $('shade').classList.remove('entry')
-  $('modal').classList.remove('prism-picker','result-modal','result-win')
+  $('modal').classList.remove('prism-picker','result-modal')
+  delete $('modal').dataset.outcome
   for(const el of board.children)el.inert=false
   focusBefore?.focus({preventScroll:true})
   if(resume&&view==='play'&&!busy){
@@ -471,6 +534,7 @@ $('shade').onclick=e=>{
   if(!cmd)return
   if(cmd==='close')return closePanel()
   closePanel(false)
+  if(cmd==='home')return home()
   if(cmd==='lobby')return backToRoom()
   if(cmd==='quit')return showMenu('leave')
   if(suits.includes(cmd))takeTurn(selected,cmd)

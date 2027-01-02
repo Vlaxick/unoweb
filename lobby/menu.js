@@ -275,7 +275,7 @@ function perspective(me,n,index){return index<0||index===null?index:(index+n-me)
 function scheduleBot(){
   clearTimeout(botTimer)
   if(!room?.match||room.match.winner!==null||!room.players[room.match.turn].bot)return
-  botTimer=setTimeout(()=>roomAction([],null,true),motion?1350:750)
+  botTimer=setTimeout(()=>roomAction([],null,true),prepareBotTurn(room.match))
 }
 async function roomAction(cards,color,auto=false){
   if(!room||(!auto&&busy))return
