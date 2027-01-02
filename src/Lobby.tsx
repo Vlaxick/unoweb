@@ -144,6 +144,7 @@ export function Entry() {
           </button>
           <input
             id="nickname"
+            type="text"
             value={name}
             onChange={(e) => nick(e.target.value)}
             onFocus={(e) => e.target.select()}
@@ -202,6 +203,7 @@ export function Entry() {
               </div>
               <input
                 id="codeInput"
+                type="text"
                 value={code}
                 onChange={(e) => change(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 onPaste={(e) => {

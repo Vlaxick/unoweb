@@ -255,7 +255,7 @@ button.who.vacant{color:#085246;border-color:#7d9b7c}
 }
 .entry #close .icon{stroke-width:3.4}
 #shade.entry h1,.ticket h1{font-size:clamp(1.5rem,6.9cqw,2.13rem);line-height:1.15;font-weight:900;letter-spacing:-.04em}
-#shade.entry h1{margin:0 38px clamp(18px,3cqh,26px) 0}
+#shade.entry h1{margin:0 38px clamp(18px,3cqh,26px) 0;word-spacing:.1em}
 .entry h1 em{font-style:normal;color:#df3021}
 #shade.entry form{gap:clamp(15px,2.6cqh,23px)}
 .entry .fields label,.entry legend{font-weight:800;font-size:1.06rem;padding:0;line-height:1.2}
