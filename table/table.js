@@ -366,10 +366,6 @@ function prepareFaces(cards){
     face.decode().catch(()=>{})
   }
 }
-function prepareBotTurn(match){
-  prepareFaces(botMove(match))
-  return motion?510:400
-}
 async function takeTurn(cards,color){
   if(room)return roomAction(cards,color)
   const token=++game
@@ -384,7 +380,8 @@ async function takeTurn(cards,color){
   revealDraw(ev)
   if(state.winner!==null)return openPanel('end')
   if(state.turn!==0){
-    await delay(prepareBotTurn(state))
+    prepareFaces(botMove(state))
+    await delay(motion?940:640)
     if(token!==game||dialog||state.turn===0)return
     bot()
   }
@@ -460,7 +457,7 @@ function resultPanel(){
     <circle cx="7" cy="12" r="5"/><circle cx="83" cy="12" r="5"/></svg>`
   return {title,body:`
     <div class="finish-art" aria-hidden="true">
-      <svg class="finish-stripe" viewBox="0 0 480 108" preserveAspectRatio="none">
+      <svg class="finish-stripe" viewBox="0 0 480 124" preserveAspectRatio="none">
         ${['#18162e','#ffefd2','#f2392b','#ffcc26','#07ba78','#118aff','#18162e'].map((color,i)=>
           `<path d="M-10 13 Q110 105 240 53 T490 70" transform="translate(0 ${i*7})" fill="none" stroke="${color}" stroke-width="8"/>`).join('')}
       </svg>
