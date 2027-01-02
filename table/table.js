@@ -30,17 +30,20 @@ function notify(text){
   $('notice').hidden=false
   noticeTimer=setTimeout(()=>$('notice').hidden=true,1550)
 }
-function rustle(){
+let noise
+function rustle(offset=0){
   if(!sound||!audio)return
-  const buffer=audio.createBuffer(1,Math.floor(audio.sampleRate*.105),audio.sampleRate)
-  const a=buffer.getChannelData(0)
-  for(let i=0;i<a.length;i++)a[i]=(Math.random()-.5)*Math.sin(Math.PI*i/a.length)*.16
+  if(!noise){
+    noise=audio.createBuffer(1,Math.floor(audio.sampleRate*.105),audio.sampleRate)
+    const samples=noise.getChannelData(0)
+    for(let i=0;i<samples.length;i++)samples[i]=(Math.random()-.5)*Math.sin(Math.PI*i/samples.length)*.16
+  }
   const node=audio.createBufferSource(),filter=audio.createBiquadFilter()
   filter.type='bandpass'
   filter.frequency.value=1900
-  node.buffer=buffer
+  node.buffer=noise
   node.connect(filter).connect(audio.destination)
-  node.start()
+  node.start(audio.currentTime+offset/1000)
 }
 $('sound').onclick=()=>{
   if(!window.AudioContext)return notify('Звук недоступний у цьому браузері')
@@ -71,7 +74,7 @@ function renderSeats(){
     seat.setAttribute('aria-label',names[i]+', карт: '+count+(state.turn===i?', зараз ходить':''))
     seat.setAttribute('role','group')
     const key=JSON.stringify([names[i],faces[i],count])
-    if(seat.dataset.player!==key||seat.querySelector('.fan .played')){
+    if(seat.dataset.player!==key||seat.querySelector('.played')){
       seat.dataset.player=key
       let backs=''
       for(let j=0;j<visible;j++){
@@ -115,11 +118,18 @@ function layout(){
 function renderHand(){
   const keep=document.activeElement?.dataset.card
   const current=[...$('hand').children]
+  for(const el of current)el.classList.remove('played')
   const source=sorted?[...hand()].sort((a,b)=>suits.indexOf(a.suit)-suits.indexOf(b.suit)||kinds.indexOf(a.kind)-kinds.indexOf(b.kind)):hand()
   // Room snapshots replace card objects even if the visible hand is unchanged.
-  if(current.length===source.length&&current.every((el,i)=>+el.dataset.card===source[i].id&&!el.classList.contains('played')))return
-  const old=new Map(motion?current.map(el=>[el.dataset.card,center(el)]):[])
+  if(current.length===source.length&&current.every((el,i)=>+el.dataset.card===source[i].id))return
+  // Keep surviving buttons mounted so their CSS transforms can settle naturally.
+  const byId=new Map(current.map(el=>[+el.dataset.card,el]))
   const nodes=source.map(c=>{
+    const existing=byId.get(c.id)
+    if(existing){
+      existing.classList.add('settle')
+      return existing
+    }
     const el=document.createElement('button')
     el.className='held card'
     el.dataset.card=c.id
@@ -128,15 +138,13 @@ function renderHand(){
     el.onclick=()=>pick(hand().find(card=>card.id===+el.dataset.card))
     return el
   })
-  $('hand').replaceChildren(...nodes)
+  const retained=new Set(nodes)
+  for(const el of current)if(!retained.has(el))el.remove()
+  nodes.forEach((el,i)=>{
+    const at=$('hand').children[i]
+    if(at!==el)$('hand').insertBefore(el,at||null)
+  })
   layout()
-  const positions=motion&&old.size?nodes.map(center):[]
-  if(motion)for(const [i,el] of nodes.entries()){
-    const before=old.get(el.dataset.card)
-    if(!before)continue
-    const after=positions[i]
-    animate(el,[{translate:(before.x-after.x)+'px '+(before.y-after.y)+'px'},{translate:'0 0'}],290)
-  }
   nodes.find(el=>el.dataset.card===keep)?.focus({preventScroll:true})
 }
 function renderSelection(){
@@ -263,35 +271,71 @@ function center(el){
   const boardRect=board.getBoundingClientRect()
   return {x:left+width/2-boardRect.left,y:top+height/2-boardRect.top,w:el.offsetWidth,boardHeight:boardRect.height}
 }
-// Back-facing cards turn over halfway through the flight. A rival's draw stays hidden.
-async function fly(art,from,to,reveal=false,angle=0){
-  rustle()
-  if(!motion||!board.animate)return
-  const el=document.createElement('div')
-  el.className='card flying'
-  el.innerHTML='<img class="card" alt="" src="'+img(art)+'">'+
-    (reveal?'<img class="card back" alt="" src="'+img('back')+'">':'')
-  el.style.width=to.w+'px'
-  el.style.left=to.x-to.w/2+'px'
-  el.style.top=to.y-to.w*.75+'px'
-  board.append(el)
+// Sample a smooth arc up front. The browser interpolates transforms on its own clock.
+function trajectory({from,to,angle,reveal,origin}){
   const dx=from.x-to.x,dy=from.y-to.y
-  const bend=dx>0?1:-1
   const lift=Math.min(56,to.boardHeight*.065)
-  const pose=(x,y,roll,flip,size)=>({
-    transform:`perspective(900px) translate(${x}px,${y}px) rotate(${roll}deg) rotateY(${flip}deg) scale(${size})`
+  const bend=dx>0?1:-1
+  const base=origin||to
+  const start=from.w/base.w,end=to.w/base.w
+  const roll=from.angle||0
+  return Array.from({length:11},(_,i)=>{
+    const t=i/10,arc=4*t*(1-t)
+    const x=to.x-base.x+dx*(1-t)+bend*lift*.42*arc
+    const y=to.y-base.y+dy*(1-t)-lift*arc
+    const rotation=roll+(angle-roll)*t+bend*10*arc
+    const size=start+(end-start)*t+.08*arc
+    const turn=reveal?' rotateY('+180*(1-t)+'deg)':''
+    return {transform:`translate3d(${x}px,${y}px,0) rotate(${rotation}deg)${turn} scale(${size})`}
   })
-  const start=from.w/to.w
-  await el.animate([
-    pose(dx,dy,from.angle||0,reveal?180:0,start),
-    {...pose(dx*.53+bend*lift*.42,dy*.5-lift,bend*13,reveal?82:0,Math.max(1,start)*1.08),offset:.48},
-    pose(0,0,angle,0,1)
-  ],{duration:reveal?330:260,easing:'cubic-bezier(.22,.15,.24,1)'}).finished.catch(()=>{})
-  el.remove()
 }
-function seatCard(i){
-  const cards=[...$('p'+i).querySelectorAll('.fan img')].filter(el=>!el.classList.contains('played'))
-  return cards[Math.floor(cards.length/2)]||$('p'+i)
+const flightGap=105
+async function flyBatch(flights){
+  if(!flights.length)return
+  if(!motion||!board.animate){rustle();return}
+  const layer=document.createElement('div')
+  layer.className='flights'
+  const animations=[]
+  // Prepare every face, source and path before the first card moves.
+  const tracks=flights.map((flight,i)=>{
+    const {to,reveal,art,origin}=flight
+    const track={keys:trajectory(flight),delay:i*flightGap,duration:reveal?330:260}
+    // In a scrollable hand the flight would be clipped, so only reuse unobstructed buttons.
+    if(origin)return {...track,el:flight.source,inPlace:true}
+    const el=document.createElement('div')
+    el.className='card flying'
+    el.style.width=to.w+'px'
+    el.style.left=to.x-to.w/2+'px'
+    el.style.top=to.y-to.w*.75+'px'
+    el.innerHTML='<img class="card" alt="" src="'+img(art)+'">'+
+      (reveal?'<img class="card back" alt="" src="'+img('back')+'">':'')
+    layer.append(el)
+    return {...track,el,source:flight.source}
+  })
+  if(layer.childElementCount)board.append(layer)
+  try{
+    for(const [index,{el,keys,source,delay,duration,inPlace}] of tracks.entries()){
+      if(inPlace){
+        el.classList.add('in-flight')
+        el.style.zIndex=index+5
+      }else for(const key of keys)key.opacity=1
+      rustle(delay)
+      // Hold earlier cards on the pile until the last one arrives.
+      animations.push(el.animate(keys,{delay,duration,fill:inPlace?'both':'forwards',easing:'cubic-bezier(.26,.14,.4,1)'}))
+      if(source)animations.push(source.animate([{opacity:0},{opacity:0}],{delay,duration,fill:'forwards'}))
+    }
+    await Promise.allSettled(animations.map(a=>a.finished))
+  }finally{
+    for(const a of animations)a.cancel()
+    for(const {el,inPlace} of tracks)if(inPlace){
+      el.classList.remove('in-flight')
+      el.style.zIndex=''
+    }
+    layer.remove()
+  }
+}
+function seatCards(index){
+  return [...$('p'+index).querySelectorAll('.fan img')]
 }
 function impact(point){
   const spark=document.createElement('span')
@@ -314,43 +358,53 @@ async function playEvent(ev,token){
     animate($('turn'),[{scale:'.7',opacity:0},{scale:'1.1',opacity:1,offset:.6},{scale:'1'}],240)
   }
   $('deck').classList.remove('draw-ready')
-  const target=center($('discard'))
-  // Start each card on a short beat, then settle the whole move before advancing.
-  await Promise.all(cards.map(async(c,i)=>{
-    if(i&&motion)await delay(i*105)
+  if(cards.length){
+    const to=center($('discard'))
+    const fan=player?seatCards(player):[]
+    const reuse=!player&&!drawn.length&&!$('hand').classList.contains('long')
+    const flights=cards.map((card,i)=>{
+      const source=player?fan.splice(Math.floor(fan.length/2),1)[0]:$('hand').querySelector('[data-card="'+card.id+'"]')
+      if(!source)return null
+      const from=center(player?source:source.firstChild)
+      from.angle=parseFloat(source.style.getPropertyValue(player?'--tilt':'--a'))
+      let origin
+      if(reuse){
+        const rect=center(source)
+        const matrix=new DOMMatrixReadOnly(getComputedStyle(source).transform)
+        origin={x:rect.x-matrix.e,y:rect.y-matrix.f,w:rect.w}
+        from.angle=Math.atan2(matrix.b,matrix.a)*180/Math.PI
+      }
+      // Match the final rotation of each visible layer in #discard.
+      const depth=cards.length-1-i
+      return {source,from,to,origin,art:card.file,reveal:!!player,angle:[8,-6,2,8][depth]}
+    })
+    await flyBatch(flights.filter(Boolean))
     if(game!==token)return
-    const el=player?seatCard(player):document.querySelector('[data-card="'+c.id+'"]')
-    if(el){
-      const from=center(player?el:el.firstChild)
-      from.angle=parseFloat(el.style.getPropertyValue(player?'--tilt':'--a'))
-      el.classList.add('played')
-      await fly(c.file,from,target,!!player,8)
+    // A +2 stays visible while the recipient draws. Other plays settle in render().
+    if(drawn.length){
+      flights[0]?.source.classList.add('played')
+      $('colorTag').hidden=true
+      const face=new Image()
+      face.className='card'
+      face.src=img(cards[0].file)
+      face.alt=label(cards[0])
+      $('discard').append(face)
     }
-    if(game!==token)return
-    $('colorTag').hidden=true
-    const face=new Image()
-    face.className='card'
-    face.src=img(c.file)
-    face.alt=label(c)
-    $('discard').append(face)
-    if($('discard').children.length>3)$('discard').firstChild.remove()
-    if(motion&&i===cards.length-1){
-      impact(target)
-      animate($('discard'),[{scale:'.95'},{scale:'1.035',offset:.45},{scale:'1'}],185)
+    if(motion){
+      impact(to)
+      animate($('discard'),[{scale:'1'},{scale:'1.035',offset:.45},{scale:'1'}],185)
     }
-  }))
-  if(game!==token||!drawn.length)return
+  }
+  if(!drawn.length)return
+  const fan=recipient?seatCards(recipient):[]
   const handRect=$('hand').getBoundingClientRect()
-  const destination=recipient?seatCard(recipient):[...$('hand').children].findLast(el=>{
+  const destination=recipient?(fan[Math.floor(fan.length/2)]||$('p'+recipient)):[...$('hand').children].findLast(el=>{
     const rect=el.getBoundingClientRect()
     return rect.left>=handRect.left&&rect.right<=handRect.right
   })||$('hand').firstChild
   if(!destination)return
   const from=center($('deck')),to=center(destination)
-  await Promise.all(drawn.map(async(c,i)=>{
-    if(i&&motion)await delay(i*105)
-    if(game===token)await fly(recipient?'back':c.file,from,to,!recipient)
-  }))
+  await flyBatch(drawn.map(c=>({from,to,art:recipient?'back':c.file,reveal:!recipient,angle:0})))
 }
 function revealDraw(ev){
   if(!ev||ev.recipient||!ev.drawn.length)return
@@ -406,20 +460,23 @@ function start(mode){
 }
 function dealAnimation(){
   if(!motion||!board.animate)return
+  // A fresh deal may reuse cards from the last round. Measure their final slots.
+  for(const el of $('hand').children)el.classList.remove('settle')
   const origin=center($('deck'))
   const fans=[...board.querySelectorAll('.seat:not([hidden]) .fan'),$('hand')]
-  fans.forEach((fan,seat)=>{
-    for(const [i,el] of [...fan.children].entries()){
-      const target=center(el)
-      if(target.x>board.clientWidth)continue
-      const start=(origin.x-target.x)+'px '+(origin.y-target.y)+'px'
-      el.animate([
-        {translate:start,rotate:'-18deg',scale:'.64',opacity:0},
-        {opacity:1,offset:.24},
-        {translate:'0 0',rotate:'0deg',scale:'1',opacity:1}
-      ],{duration:350,delay:35*i+seat*36,fill:'backwards',easing:'cubic-bezier(.22,.7,.29,1)'})
-    }
-  })
+  const width=board.clientWidth
+  const tracks=fans.flatMap((fan,seat)=>[...fan.children].map((el,i)=>({
+    el,target:center(el),delay:35*i+seat*36
+  })))
+  for(const {el,target,delay} of tracks){
+    if(target.x>width)continue
+    const start=(origin.x-target.x)+'px '+(origin.y-target.y)+'px'
+    el.animate([
+      {translate:start,rotate:'-18deg',scale:'.64',opacity:0},
+      {opacity:1,offset:.24},
+      {translate:'0 0',rotate:'0deg',scale:'1',opacity:1}
+    ],{duration:350,delay,fill:'backwards',easing:'cubic-bezier(.22,.7,.29,1)'})
+  }
 }
 function prismChoices(){
   const forms={one:'карта',few:'карти',many:'карт'}
