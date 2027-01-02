@@ -104,6 +104,8 @@ const Rooms=(()=>{
       if(r.match)throw Error('Гра вже триває.')
       if(command==='start'){
         if(r.players.length<2)throw Error('Додай ще одного гравця.')
+        r.deal=r.version+1
+        r.last=null
         r.match=round('shuffle',r.players.length)
       }else if(command==='bot'&&r.players.length<r.capacity)r.players.push(addBot(r))
       else if(command==='remove')r.players=r.players.filter(p=>p.id!==who||!p.bot)

@@ -6,15 +6,18 @@
   <meta name="theme-color" content="#043d32">
   <title>ВЖУХ! · Карткова гра з друзями</title>
   <link rel="icon" href="./assets/brand/icon.png">
-  <link rel="stylesheet" href="./table/style.css?v=13">
+  <link rel="stylesheet" href="./table/style.css?v=14">
   <link rel="stylesheet" href="./lobby/style.css?v=4">
   <link rel="stylesheet" href="design/gallery.css">
+  <link rel="stylesheet" href="./table/social.css?v=2">
   <script defer src="design/gallery.js"></script>
   <script defer src="./table/art.js?v=4"></script>
   <script defer src="./table/round.js?v=10"></script>
-  <script defer src="./table/table.js?v=13"></script>
-  <script defer src="./lobby/rooms.js?v=4"></script>
-  <script defer src="./lobby/menu.js?v=11"></script>
+  <script defer src="./table/table.js?v=15"></script>
+  <script defer src="./lobby/rooms.js?v=5"></script>
+  <script defer src="./table/dealer.js?v=2"></script>
+  <script defer src="./table/chat.js?v=1"></script>
+  <script defer src="./lobby/menu.js?v=13"></script>
 </head>
 <body>
 <div id="viewport">
@@ -137,10 +140,13 @@
       <div id="p0"></div>
       <div class="actions">
         <button class="circle" id="sort" data-icon="sort" aria-label="Сортувати карти"></button>
-        <button class="circle" id="react" data-icon="smile" aria-label="Реакція" aria-expanded="false"></button>
+        <button class="circle" id="react" data-icon="smile" aria-label="Швидкий чат" aria-controls="reactions" aria-expanded="false"></button>
       </div>
     </footer>
-    <div id="reactions" hidden></div>
+    <div id="deal" hidden></div>
+    <div id="cameo" role="status" hidden><img src="assets/brand/vzhyk.svg" alt="Вжик"><span></span></div>
+    <div id="messages" aria-live="polite"></div>
+    <section id="reactions" aria-label="Швидкий чат" hidden></section>
     <div id="notice" role="status" hidden></div>
     <div id="shade" hidden>
       <img class="entry-brand" src="assets/brand/vzhukh.svg" alt="ВЖУХ!" width="1250" height="475">

@@ -48,7 +48,7 @@ header{top:max(2.5cqh,env(safe-area-inset-top))}
 .logo{width:min(15cqw,24cqh,246px);height:auto;filter:drop-shadow(0 4px 2px #001f2375)}
 nav,.actions,#choices{display:flex;align-items:center;gap:10px}
 button,.identity{pointer-events:auto}
-.circle,.identity,#reactions{background:#052f2be8;border:1px solid #dbf5cb45;box-shadow:0 3px 0 #001c1966,0 6px 16px #00191036}
+.circle,.identity{background:#052f2be8;border:1px solid #dbf5cb45;box-shadow:0 3px 0 #001c1966,0 6px 16px #00191036}
 .circle{border-radius:50%;width:clamp(44px,5.5cqh,60px);aspect-ratio:1;display:grid;place-items:center;transition:.16s;font-size:1.06rem}
 .circle:active,.primary:active{translate:0 2px}
 footer{bottom:max(3.5cqh,env(safe-area-inset-bottom))}
@@ -140,9 +140,6 @@ footer{bottom:max(3.5cqh,env(safe-area-inset-bottom))}
   .held:hover:not(.chosen) img{transform:translateY(-10%) scale(1.025);filter:none}
 }
 #notice{position:absolute;z-index:12;left:50%;top:var(--hub);translate:-50% -50%;padding:.7em 1em;min-width:max-content;text-align:center;background:#052d29;color:var(--cream);font-weight:650;border-radius:18px;box-shadow:0 6px 16px #002b25a8;border:1px solid #fff4;pointer-events:none}
-#reactions{position:absolute;z-index:9;right:var(--edge);bottom:calc(5cqh + 63px);padding:8px;display:flex;gap:4px;border-radius:24px}
-#reactions button{font-size:1.7rem;width:44px;height:44px}
-.emote{position:absolute;z-index:13;left:50%;top:0;translate:-50% -75%;font-size:2.5rem;filter:drop-shadow(0 4px 3px #0005)}
 .flights{position:absolute;inset:0;z-index:11;pointer-events:none;contain:strict}
 .flying{position:absolute;opacity:0;will-change:transform,opacity;transform-origin:center}
 #shade{position:absolute;inset:0;background:#001711a8;backdrop-filter:blur(5px);display:grid;place-items:center;z-index:16}

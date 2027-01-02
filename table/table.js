@@ -44,6 +44,7 @@ function rustle(offset=0){
   node.buffer=noise
   node.connect(filter).connect(audio.destination)
   node.start(audio.currentTime+offset/1000)
+  return node
 }
 $('sound').onclick=()=>{
   if(!window.AudioContext)return notify('Звук недоступний у цьому браузері')
@@ -432,6 +433,7 @@ async function takeTurn(cards,color){
   busy=false
   render()
   revealDraw(ev)
+  Dealer.comment(ev)
   if(state.winner!==null)return openPanel('end')
   if(state.turn!==0){
     prepareFaces(botMove(state))
@@ -446,37 +448,19 @@ function bot(){
   const suit=state.hands[state.turn].find(c=>c.suit)?.suit||'red'
   takeTurn(botMove(state),suit)
 }
-function start(mode){
+async function start(mode){
+  Chat.reset()
   names.splice(0,names.length,'Ти','Софія','Макс','Даня')
   faces=[profile.face,...[0,1,2,3].filter(i=>i!==profile.face)]
-  game++
-  busy=false
+  const token=++game
+  busy=true
   selected=[]
   state=round(mode)
   $('hand').scrollLeft=0
-  $('notice').hidden=$('reactions').hidden=true
+  $('notice').hidden=true
   render()
-  dealAnimation()
-}
-function dealAnimation(){
-  if(!motion||!board.animate)return
-  // A fresh deal may reuse cards from the last round. Measure their final slots.
-  for(const el of $('hand').children)el.classList.remove('settle')
-  const origin=center($('deck'))
-  const fans=[...board.querySelectorAll('.seat:not([hidden]) .fan'),$('hand')]
-  const width=board.clientWidth
-  const tracks=fans.flatMap((fan,seat)=>[...fan.children].map((el,i)=>({
-    el,target:center(el),delay:35*i+seat*36
-  })))
-  for(const {el,target,delay} of tracks){
-    if(target.x>width)continue
-    const start=(origin.x-target.x)+'px '+(origin.y-target.y)+'px'
-    el.animate([
-      {translate:start,rotate:'-18deg',scale:'.64',opacity:0},
-      {opacity:1,offset:.24},
-      {translate:'0 0',rotate:'0deg',scale:'1',opacity:1}
-    ],{duration:350,delay,fill:'backwards',easing:'cubic-bezier(.22,.7,.29,1)'})
-  }
+  await Dealer.deal()
+  if(game===token)busy=false
 }
 function prismChoices(){
   const forms={one:'карта',few:'карти',many:'карт'}
@@ -533,7 +517,8 @@ function openPanel(key){
   if(busy)return notify('Зачекай, триває хід…')
   focusBefore=document.activeElement
   dialog=key
-  hideReactions()
+  Dealer.quiet()
+  Chat.hide()
   $('close').hidden=key==='end'
   let heading='',html=''
   if(key==='help'){
@@ -541,7 +526,8 @@ function openPanel(key){
     html='<p>Першим скинь усі карти. </p><p>Обери карту такого ж кольору або з тим самим знаком, що й на столі. За один хід можна зіграти до чотирьох карт з однаковим числом. Кожен колір — лише раз. Натискай карти з плюсом у потрібному порядку. Остання задає колір. Повторний дотик прибирає карту.</p><p>Немає ходу? Натисни на закриту колоду. Після добору хід переходить далі.</p><p><b>Ривок</b> дає ще один хід. <b>Розворот</b> змінює напрямок. Удвох ти ходиш ще раз. <b>+2</b> додає наступному гравцю дві карти. <b>Призма</b> дозволяє обрати колір.</p><button class="primary" data-do="close">До столу</button>'
   }else if(key==='settings'){
     heading='За столом'
-    html='<p>Прототип на чотирьох. Софія, Макс і Даня ходять автоматично.</p><label class="row">Анімації<input id="motion" type="checkbox" '+(motion?'checked':'')+'></label><p><b>Почати нову роздачу</b></p><button class="primary" data-do="intro">Початкова сцена</button><button class="secondary" data-do="shuffle">Перетасувати карти</button><button class="secondary" data-do="sevens">Чотири сімки</button><button class="secondary" data-do="long">Довга рука · 16 карт</button><button class="secondary" data-do="draw">Спробувати добір</button>'
+    const options='<label class="row">Анімації<input id="motion" type="checkbox" '+(motion?'checked':'')+'></label>'+Dealer.preference()
+    html=room?roomControls()+options:'<p>Софія, Макс і Даня ходять автоматично.</p>'+options+'<p><b>Почати нову роздачу</b></p><button class="primary" data-do="intro">Початкова сцена</button><button class="secondary" data-do="shuffle">Перетасувати карти</button><button class="secondary" data-do="sevens">Чотири сімки</button><button class="secondary" data-do="long">Довга рука · 16 карт</button><button class="secondary" data-do="draw">Спробувати добір</button>'
   }else if(key==='prism'){
     heading='Обери колір'
     html=prismChoices()
@@ -550,7 +536,6 @@ function openPanel(key){
     heading=result.title
     html=result.body
   }
-  if(room&&key==='settings')html=roomControls()
   $('modal').classList.toggle('prism-picker',key==='prism')
   $('modal').classList.toggle('result-modal',key==='end')
   if(key==='end')$('modal').dataset.outcome=state.winner<0?'draw':state.winner===0?'win':'loss'
@@ -597,34 +582,11 @@ $('shade').onclick=e=>{
 $('close').onclick=()=>closePanel()
 $('settings').onclick=()=>view==='play'?openPanel('settings'):showMenu('prefs')
 $('help').onclick=()=>openPanel('help')
-function hideReactions(){
-  $('reactions').hidden=true
-  $('react').setAttribute('aria-expanded','false')
-}
-$('react').onclick=()=>{
-  const opened=$('reactions').hidden
-  $('reactions').hidden=!opened
-  $('react').setAttribute('aria-expanded',opened)
-}
-for(const emoji of ['😂','🔥','😎','😭','🤝']){
-  const b=document.createElement('button')
-  b.textContent=emoji
-  b.onclick=()=>{
-    hideReactions()
-    const bubble=document.createElement('span')
-    bubble.className='emote'
-    bubble.textContent=emoji
-    $('p0').append(bubble)
-    if(motion)animate(bubble,[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'translateY(-30px)',offset:.25},{opacity:0,transform:'translateY(-90px)'}],1900).then(()=>bubble.remove())
-    else setTimeout(()=>bubble.remove(),1100)
-  }
-  $('reactions').append(b)
-}
-board.addEventListener('pointerdown',e=>{if(!e.target.closest('#react,#reactions'))hideReactions()})
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
-    if(dialog)closePanel()
-    else if(!$('reactions').hidden)hideReactions()
+    if(Dealer.active)$('skipDeal').click()
+    else if(dialog)closePanel()
+    else if(!$('reactions').hidden){Chat.hide();$('react').focus({preventScroll:true})}
     else if(view==='play')$('cancel').click()
   }
   if(view!=='play'||dialog||busy||state.turn||e.repeat)return

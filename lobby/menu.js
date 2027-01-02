@@ -29,12 +29,13 @@ function saveProfile(data){
   profileButton()
 }
 function display(page){
+  Dealer.cancel()
+  Chat.reset()
   view=page
   board.dataset.view=page
   $('welcome').hidden=page!=='home'
   $('waiting').hidden=page!=='room'
   $('notice').hidden=true
-  hideReactions()
   document.title='ВЖУХ! · '+({home:'Скинь усі карти першим!',room:'Кімната '+room?.code,play:'Ігровий стіл'})[page]
 }
 function home(){
@@ -79,7 +80,8 @@ function showMenu(key){
   if(busy)return notify('Зачекай, триває хід…')
   focusBefore=document.activeElement
   dialog=key
-  hideReactions()
+  Chat.hide()
+  Dealer.quiet()
   let title,body,submit
   switch(key){
     case 'profile':
@@ -108,6 +110,7 @@ function showMenu(key){
     case 'prefs':
       title='Налаштування'
       body='<label class="row">Звук карт<input type="checkbox" id="soundOption" '+(sound?'checked':'')+'></label><label class="row">Анімації<input id="motionOption" type="checkbox" '+(motion?'checked':'')+'></label>'
+      body+=Dealer.preference()
       submit='Готово'
       break
     case 'leave':
@@ -293,6 +296,7 @@ async function syncRoom(next){
   const previous=room
   room=next
   clearTimeout(botTimer)
+  if(Dealer.active){Dealer.cancel();busy=false}
   const token=++game
   if(!next.match){
     if(view==='play'&&dialog)closePanel(false)
@@ -320,8 +324,15 @@ async function syncRoom(next){
   state={...m,hands:rotate(m.hands,me),turn:pos(m.turn),winner:pos(m.winner)}
   selected=[]
   render()
-  if(fresh)dealAnimation()
-  else revealDraw(ev)
+  if(fresh&&!previous.match&&next.deal===next.version&&previous.version>0){
+    busy=true
+    await Dealer.deal(pos(0))
+    if(token!==game)return
+    busy=false
+  }else if(ev){
+    revealDraw(ev)
+    Dealer.comment(ev)
+  }
   if(m.winner!==null){
     if(dialog)closePanel(false)
     return openPanel('end')
