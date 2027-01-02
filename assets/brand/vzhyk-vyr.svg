@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 212 242" fill="none" stroke="#18162e" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+  <title>Вжик · Вир</title>
+  <defs>
+    <linearGradient id="redVyr" x2=".25" y2="1">
+      <stop stop-color="#ff5730"/><stop offset="1" stop-color="#e52424"/>
+    </linearGradient>
+    <pattern id="dotsVyr" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#a81430" stroke="none"/>
+    </pattern>
+  </defs>
+  <g transform="rotate(-8 105 133)">
+    <rect x="29" y="44" width="156" height="182" rx="22" fill="#18162e"/>
+    <rect x="27" y="36" width="156" height="182" rx="22" fill="#fff6dc"/>
+    <rect x="37" y="46" width="136" height="162" rx="14" fill="url(#redVyr)" stroke="none"/>
+    <path fill="#c41932" stroke="none" d="M37 166Q157 209 173 85V194Q173 208 159 208H51Q37 208 37 194Z"/>
+    <path fill="url(#dotsVyr)" stroke="none" d="M37 131Q114 201 173 75V178H37Z"/>
+    <path fill="#ffcd30" d="M105 46 88 22l23 4 1-21 19 18 30-9-22 32Z"/>
+    <path stroke="#fff6dc" stroke-width="4" d="m100 29 10 9m9-19 4 10"/>
+    <!-- Storm goggles pushed up on top of the card -->
+    <path d="M29 66q76-22 152 0" stroke="#5b28a8" stroke-width="10"/>
+    <path d="M29 66q76-22 152 0" stroke="#18162e" stroke-width="3"/>
+    <g transform="translate(0 -4)">
+      <ellipse cx="77" cy="57" rx="24" ry="18" fill="#6b2ec4" stroke="#18162e" stroke-width="5"/>
+      <ellipse cx="131" cy="54" rx="24" ry="18" fill="#6b2ec4" stroke="#18162e" stroke-width="5"/>
+      <ellipse cx="77" cy="57" rx="16" ry="11" fill="#2bdcff" stroke="#18162e" stroke-width="3.5"/>
+      <ellipse cx="131" cy="54" rx="16" ry="11" fill="#ffcf39" stroke="#18162e" stroke-width="3.5"/>
+      <path d="M68 53q6-6 14-3m40 1q6-6 14-3" stroke="#fff6dc" stroke-width="3.5"/>
+      <rect x="98" y="51" width="12" height="10" rx="3" fill="#ffcf39" stroke="#18162e" stroke-width="4"/>
+    </g>
+    <!-- Hypnotic spiral eyes -->
+    <g stroke-width="4.5">
+      <circle cx="80" cy="105" r="20" fill="#fff6dc"/>
+      <path d="M80 105c0-4 5-4 5 0 0 6-9 6-9-1 0-9 14-9 14 1 0 11-18 11-18-1" fill="none" stroke="#18162e" stroke-width="3.8"/>
+      <circle cx="130" cy="101" r="20" fill="#fff6dc"/>
+      <path d="M130 101c0-4-5-4-5 0 0 6 9 6 9-1 0-9-14-9-14 1 0 11 18 11 18-1" fill="none" stroke="#18162e" stroke-width="3.8"/>
+    </g>
+    <path d="M51 128h12m81-5h12" stroke="#ff957d" stroke-width="7"/>
+    <path d="M66 138q43 16 82-8c-5 50-58 58-82 8Z" fill="#18162e"/>
+    <path d="M91 163q13-13 37-6-16 17-37 6Z" fill="#ff8899" stroke="none"/>
+    <path d="m61 144 8-12m75-6 9 8" stroke-width="5"/>
+    <path d="m157 142 4 7 7 3-7 3-4 8-3-8-7-3 7-3Z" fill="#ffcf39" stroke="none"/>
+    <path d="m49 156 3 6 6 2-6 2-3 6-2-6-6-2 6-2Z" fill="#fff6dc" stroke="none"/>
+  </g>
+  <g transform="rotate(5 106 189)" stroke-width="5">
+    <path fill="#fc9b29" d="M106 187Q63 153 65 192t41 3q43 34 39-4t-39-4Z"/>
+    <path fill="#ffdb37" d="M106 187Q63 153 65 192q12 8 41-3 26 11 39 2-3-32-39-4Z" stroke="none"/>
+    <path d="m86 189 11 2m31-1-12 2"/>
+    <rect x="96" y="179" width="21" height="24" rx="7" fill="#ffcf32"/>
+    <path stroke="#fff6dc" d="m75 181 5 1m22 3h3" stroke-width="3"/>
+  </g>
+</svg>

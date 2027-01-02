@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 212 242" fill="none" stroke="#18162e" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+  <title>Вжик · Шторм</title>
+  <defs>
+    <linearGradient id="redStorm" x2=".25" y2="1">
+      <stop stop-color="#ff5730"/><stop offset="1" stop-color="#d91e3a"/>
+    </linearGradient>
+    <pattern id="dotsStorm" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#92123c" stroke="none"/>
+    </pattern>
+  </defs>
+  <g transform="rotate(-8 105 133)">
+    <rect x="29" y="44" width="156" height="182" rx="22" fill="#18162e"/>
+    <rect x="27" y="36" width="156" height="182" rx="22" fill="#fff6dc"/>
+    <rect x="37" y="46" width="136" height="162" rx="14" fill="url(#redStorm)" stroke="none"/>
+    <path fill="#b81738" stroke="none" d="M37 166Q157 209 173 85V194Q173 208 159 208H51Q37 208 37 194Z"/>
+    <path fill="url(#dotsStorm)" stroke="none" d="M37 131Q114 201 173 75V178H37Z"/>
+    <path fill="#ffcd30" d="M105 46 88 22l23 4 1-21 19 18 30-9-22 32Z"/>
+    <path stroke="#fff6dc" stroke-width="4" d="m100 29 10 9m9-19 4 10"/>
+    <!-- Goggle strap -->
+    <path d="M27 104h156" stroke="#18162e" stroke-width="18"/>
+    <path d="M27 104h156" stroke="#6d2ed4" stroke-width="10"/>
+    <!-- Storm goggles pulled down over eyes -->
+    <g>
+      <rect x="44" y="75" width="58" height="46" rx="20" fill="#7c36e8" stroke="#18162e" stroke-width="6"/>
+      <rect x="108" y="72" width="58" height="46" rx="20" fill="#7c36e8" stroke="#18162e" stroke-width="6"/>
+      <rect x="97" y="88" width="16" height="14" rx="4" fill="#ffcf39" stroke="#18162e" stroke-width="5"/>
+      <ellipse cx="73" cy="98" rx="20" ry="16" fill="#2bdcff" stroke="#18162e" stroke-width="4"/>
+      <ellipse cx="137" cy="95" rx="20" ry="16" fill="#ffcf39" stroke="#18162e" stroke-width="4"/>
+      <path d="M73 98c0-3 4-3 4 0 0 5-8 5-8-1 0-8 12-8 12 1 0 10-16 10-16-1" fill="none" stroke="#18162e" stroke-width="3.5"/>
+      <path d="M137 95c0-3-4-3-4 0 0 5 8 5 8-1 0-8-12-8-12 1 0 10 16 10 16-1" fill="none" stroke="#18162e" stroke-width="3.5"/>
+      <path d="M58 88q9-6 20-3m45 0q9-6 20-3" stroke="#fff6dc" stroke-width="4"/>
+    </g>
+    <!-- Hyped wide grin -->
+    <path d="M59 135q47 22 94-7-8 59-47 62-39 3-47-55Z" fill="#18162e"/>
+    <path d="M68 139q37 14 76-4l-4 15q-35 12-68 1Z" fill="#fff6dc" stroke="none"/>
+    <path d="M84 168q20-12 44-4-17 20-44 4Z" fill="#ff5ca8" stroke="none"/>
+    <path d="m157 140 5 9 9 3-9 3-5 9-3-9-9-3 9-3Z" fill="#2bdcff" stroke="none"/>
+    <path d="m47 150 4 7 7 2-7 3-4 7-3-7-7-3 7-2Z" fill="#ffcf39" stroke="none"/>
+    <path d="m164 60 6-14 4 12 12-2-10 9" fill="#ffcf39" stroke="#18162e" stroke-width="3"/>
+  </g>
+  <g transform="rotate(5 106 189)" stroke-width="5">
+    <path fill="#fc9b29" d="M106 187Q63 153 65 192t41 3q43 34 39-4t-39-4Z"/>
+    <path fill="#ffdb37" d="M106 187Q63 153 65 192q12 8 41-3 26 11 39 2-3-32-39-4Z" stroke="none"/>
+    <path d="m86 189 11 2m31-1-12 2"/>
+    <rect x="96" y="179" width="21" height="24" rx="7" fill="#ffcf32"/>
+    <path stroke="#fff6dc" d="m75 181 5 1m22 3h3" stroke-width="3"/>
+  </g>
+</svg>

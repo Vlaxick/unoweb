@@ -32,7 +32,10 @@ export function Dealer({ snapshot: s }: { snapshot: Snapshot }) {
       first = pos(s, 0)
     const handEl = $('hand')
     for (const el of handEl.children) el.classList.remove('settle')
-    const lines = ['Мішаю як умію!', 'Хто замовляв сімку?', 'Тузів не шукайте!', 'Мішав лівою. Удачі!']
+    const lines =
+      s.deckId === 'vyr'
+        ? ['Тримайте карти, зараз закрутить!', 'Хто не сховався — я не винен!', 'Сім карт і один Вир!']
+        : ['Мішаю як умію!', 'Хто замовляв сімку?', 'Тузів не шукайте!', 'Мішав лівою. Удачі!']
     const opening = s.code ? lines[s.deal % lines.length] : lines[Math.floor(Math.random() * lines.length)]
     stage.querySelector('.deal-line span')!.textContent = get().banter ? opening : 'Роздаю карти!'
     stage.hidden = false
@@ -214,7 +217,11 @@ export function Dealer({ snapshot: s }: { snapshot: Snapshot }) {
           <path d="m303 99 5 14 14 5-14 5-5 14-5-14-14-5 14-5Z" fill="#fff6dc" />
           <path d="m279 56 20-28 10 8-27 25zm11 14 36-11 3 11-37 6zM47 111 18 95l6-9 27 19zm-5 11-26 2v-10l26 3Z" />
         </svg>
-        <img className="dealer-face" src="assets/brand/vzhyk.svg" alt="" />
+        <img
+          className="dealer-face"
+          src={s.deckId === 'vyr' ? 'assets/brand/vzhyk-vyr.svg' : 'assets/brand/vzhyk.svg'}
+          alt=""
+        />
         <Arm right={false} />
         <Arm right />
         {Array.from({ length: 6 }, (_, i) => (

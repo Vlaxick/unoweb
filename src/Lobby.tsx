@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { demo } from '../shared/model'
-import { defaultDeck, decks } from '../shared/game'
+import { decks } from '../shared/game'
 import { Avatar, Icon } from './Art'
 import {
   activeDeck,
@@ -13,6 +13,7 @@ import {
   peek,
   request,
   save,
+  setDeck,
   start,
   useGame,
 } from './store'
@@ -20,7 +21,9 @@ import { offline } from './transport'
 const hint = offline
   ? 'Код діє в іншій вкладці цього браузера.'
   : 'Запроси друзів за посиланням або кодом кімнати.'
+
 export function Welcome({ gallery }: { gallery: () => void }) {
+  const deckId = useGame((g) => g.deckId)
   return (
     <section id="welcome" aria-label="Головна">
       <div className="hero">
@@ -41,7 +44,20 @@ export function Welcome({ gallery }: { gallery: () => void }) {
             </span>
             Увійти за кодом
           </button>
-          <button className="plain solo" onClick={() => start('intro')}>
+          <div className="deck-toggle welcome-decks" role="group" aria-label="Колода для гри">
+            {Array.from(decks.values(), (d) => (
+              <button
+                key={d.id}
+                type="button"
+                aria-pressed={deckId === d.id}
+                onClick={() => setDeck(d.id)}
+              >
+                {d.id === 'vyr' && <Icon name="vortex" />}
+                {d.name}
+              </button>
+            ))}
+          </div>
+          <button className="plain solo" onClick={() => start('intro', deckId)}>
             <span>
               <Icon name="bot" />
             </span>
@@ -66,10 +82,11 @@ export function Welcome({ gallery }: { gallery: () => void }) {
   )
 }
 export function Entry() {
-  const { profile, modal: mode } = useGame()
+  const { profile, modal: mode, deckId } = useGame()
   const [name, nick] = useState(profile.name),
     [face, choose] = useState(profile.face),
-    [code, change] = useState(mode === 'join' ? invitation : '')
+    [code, change] = useState(mode === 'join' ? invitation : ''),
+    [chosenDeck, pickDeck] = useState(deckId)
   const [error, fail] = useState(''),
     [busy, wait] = useState(false),
     [note, show] = useState('')
@@ -113,14 +130,16 @@ export function Entry() {
         try {
           if (create || join) {
             if (join && code !== demo) await request({ type: 'join', profile: p, code })
-            else
+            else {
+              setDeck(chosenDeck)
               await request({
                 type: 'create',
-                deckId: String(form.get('deck') || defaultDeck.id),
+                deckId: chosenDeck,
                 capacity: Number(form.get('capacity') || 4),
                 practice: join,
                 profile: p,
               })
+            }
           } else close()
           save(p)
         } catch (e) {
@@ -158,6 +177,30 @@ export function Entry() {
       {create ? (
         <>
           <fieldset>
+            <legend>Стартова колода</legend>
+            <div className="deck-cards">
+              {Array.from(decks.values(), (d) => (
+                <label key={d.id} className="deck-card">
+                  <input
+                    type="radio"
+                    name="deck"
+                    value={d.id}
+                    checked={chosenDeck === d.id}
+                    onChange={() => pickDeck(d.id)}
+                  />
+                  <span>
+                    <img alt="" src={d.art + (d.preview || 'red-7') + '.webp'} />
+                    <div>
+                      <b>{d.name}</b>
+                      <small>{d.tagline || `${d.cards.length} карт`}</small>
+                    </div>
+                    <Icon name="tick" />
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
             <legend>Кількість місць</legend>
             <div className="sizes">
               {['blue', 'green', 'red', 'yellow', 'blue'].map((color, i) => (
@@ -177,18 +220,6 @@ export function Entry() {
               ))}
             </div>
           </fieldset>
-          {decks.size > 1 && (
-            <label>
-              Колода{' '}
-              <select name="deck">
-                {Array.from(decks, ([id, d]) => (
-                  <option value={id} key={id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
           <p className="smallprint">{hint}</p>
         </>
       ) : join ? (
@@ -280,7 +311,17 @@ export function Entry() {
 export function Room() {
   const s = useGame((g) => g.current)!,
     owner = s.me === s.host,
-    { code, players, capacity } = s
+    { code, players, capacity, deckId } = s
+  const voteMap = new Map<string, typeof players>()
+  for (const d of decks.values()) voteMap.set(d.id, [])
+  for (const p of players) {
+    if (!p.bot && p.vote && voteMap.has(p.vote)) voteMap.get(p.vote)!.push(p)
+  }
+  const counts = [...voteMap.values()].map((list) => list.length)
+  const maxVotes = Math.max(0, ...counts)
+  const tied = maxVotes > 0 && counts.filter((n) => n === maxVotes).length > 1
+  const myVote = players[s.me]?.vote
+
   async function copy(link: boolean) {
     const value = link ? location.origin + location.pathname + '#room=' + code : code
     try {
@@ -314,6 +355,54 @@ export function Room() {
         <p className="smallprint">
           «{activeDeck().name}» · {s.practice ? 'Демокімната. Ти керуєш роздачею.' : hint}
         </p>
+
+        <div className="deck-vote" role="group" aria-label="Голосування за колоду">
+          <div className="deck-vote-head">
+            <h2>Голосування за колоду</h2>
+            <small>{tied ? 'Нічия — вирішує ведучий' : 'Натисни, щоб проголосувати'}</small>
+          </div>
+          <div className="deck-vote-grid">
+            {Array.from(decks.values(), (d) => {
+              const voters = voteMap.get(d.id) || []
+              const winner = deckId === d.id
+              const voted = myVote === d.id
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  className={
+                    'vote-card' + (winner ? ' winning' : '') + (voted ? ' mine' : '')
+                  }
+                  aria-pressed={voted}
+                  onClick={() => manage({ type: 'vote', code, deckId: d.id })}
+                >
+                  <img className="vote-art" src={d.art + (d.preview || 'red-7') + '.webp'} alt="" />
+                  <div className="vote-info">
+                    <div className="vote-title">
+                      <b>{d.name}</b>
+                      {winner && (
+                        <span className="vote-win">
+                          <Icon name="crown" />
+                          Обрано
+                        </span>
+                      )}
+                    </div>
+                    <small>{d.tagline}</small>
+                    <div className="vote-tally">
+                      <span className="vote-count">{voters.length}</span>
+                      <div className="vote-faces" aria-hidden>
+                        {voters.slice(0, 4).map((p, idx) => (
+                          <Avatar key={idx} face={p.face} />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
         <div className="players">
           <h2>
             Гравці{' '}
@@ -364,7 +453,7 @@ export function Room() {
             onClick={() => manage({ type: 'start', code })}
           >
             <Icon name="stack" />
-            Роздати карти
+            Роздати «{activeDeck().name}»
           </button>
         ) : (
           <div className="wait-copy">Ведучий готує роздачу…</div>

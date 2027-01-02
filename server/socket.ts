@@ -57,7 +57,7 @@ export function attach(http: HttpServer, repo: Repository) {
     listen<Request>('action', async (q) => {
       if (
         !q ||
-        !['create', 'join', 'resume', 'leave', 'start', 'back', 'bot', 'remove', 'move'].includes(q.type)
+        !['create', 'join', 'vote', 'resume', 'leave', 'start', 'back', 'bot', 'remove', 'move'].includes(q.type)
       )
         throw Error('Недоступна дія')
       const r = await execute(repo, key, q)

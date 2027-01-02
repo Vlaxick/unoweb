@@ -1,5 +1,5 @@
 import { get, img, label } from './store'
-import type { EventView, Card } from '../shared/model'
+import type { Card, EventView, VortexEvent } from '../shared/model'
 export const $ = (id: string) => document.getElementById(id)!
 type Point = { x: number; y: number; w: number; angle?: number; boardHeight: number }
 type Flight = {
@@ -102,7 +102,7 @@ function trajectory({ from, to, angle, reveal, origin }: Flight): Keyframe[] {
   })
 }
 const flightGap = 105
-async function flyBatch(flights: Flight[]) {
+async function flyBatch(flights: Flight[], gap = flightGap) {
   const board = $('board')
   if (!flights.length) return
   if (!get().motion || !board.animate) {
@@ -115,7 +115,7 @@ async function flyBatch(flights: Flight[]) {
   // Prepare every face, source and path before the first card moves.
   const tracks = flights.map((flight, i) => {
     const { to, reveal, art, origin } = flight
-    const track = { keys: trajectory(flight), delay: i * flightGap, duration: reveal ? 330 : 260 }
+    const track = { keys: trajectory(flight), delay: i * gap, duration: reveal ? 330 : 260 }
     // In a scrollable hand the flight would be clipped, so only reuse unobstructed buttons.
     if (origin) return { ...track, el: flight.source!, inPlace: true, source: undefined }
     const el = document.createElement('div')
@@ -184,9 +184,95 @@ function impact(point: Point) {
     280,
   ).then(() => spark.remove())
 }
+function seatAnchor(index: number) {
+  if (!index) return $('hand')
+  const fan = seatCards(index)
+  return fan[Math.floor(fan.length / 2)] || $('p' + index)
+}
+async function playVortex(ev: VortexEvent, signal: AbortSignal) {
+  if (!get().motion || signal.aborted) return
+  const board = $('board')
+  const hub = center($('discard'))
+  if (ev.kind === 'calm') {
+    const wave = document.createElement('span')
+    wave.className = 'calm-wave'
+    wave.style.left = hub.x + 'px'
+    wave.style.top = hub.y + 'px'
+    board.append(wave)
+    await animate(
+      wave,
+      [
+        { scale: '.35', opacity: 0.95 },
+        { scale: '2.6', opacity: 0 },
+      ],
+      440,
+    )
+    wave.remove()
+    return
+  }
+  if (ev.kind === 'carousel') {
+    const flights: Flight[] = ev.transfers.map((t) => ({
+      from: center(seatAnchor(t.from)),
+      to: center(seatAnchor(t.to)),
+      art: t.to === 0 && t.card ? t.card.file : 'back',
+      reveal: t.to === 0 && !!t.card,
+      angle: 12,
+    }))
+    await flyBatch(flights, 35)
+    return
+  }
+  if (ev.kind === 'swap') {
+    const a = center(seatAnchor(ev.from))
+    const b = center(seatAnchor(ev.to))
+    const countA = Math.min(4, Math.max(1, ev.give))
+    const countB = Math.min(4, Math.max(1, ev.take))
+    const flights: Flight[] = []
+    for (let i = 0; i < countA; i++) flights.push({ from: a, to: b, art: 'back', reveal: false, angle: -10 + i * 7 })
+    for (let i = 0; i < countB; i++) flights.push({ from: b, to: a, art: 'back', reveal: false, angle: 10 - i * 7 })
+    await flyBatch(flights, 40)
+    return
+  }
+  // Full Vortex redistribution: pull free cards inward into a spinning spiral, then deal them back out.
+  const burst = document.createElement('div')
+  burst.className = 'vortex-burst'
+  burst.style.left = hub.x + 'px'
+  burst.style.top = hub.y + 'px'
+  board.append(burst)
+  const spin = burst.animate(
+    [
+      { scale: '.2', rotate: '0deg', opacity: 0 },
+      { scale: '1.15', rotate: '220deg', opacity: 0.95, offset: 0.48 },
+      { scale: '.35', rotate: '520deg', opacity: 0 },
+    ],
+    { duration: 920, easing: 'cubic-bezier(.34,.1,.3,1)' },
+  )
+  try {
+    const centerPt: Point = { x: hub.x, y: hub.y, w: hub.w * 0.85, boardHeight: hub.boardHeight }
+    const inward: Flight[] = []
+    for (let s = 0; s < ev.before.length; s++) {
+      const free = Math.max(0, ev.before[s] - (ev.pocketed[s] ? 1 : 0))
+      const n = Math.min(3, free)
+      const from = center(seatAnchor(s))
+      for (let i = 0; i < n; i++) inward.push({ from, to: centerPt, art: 'back', reveal: false, angle: s * 55 + i * 28 })
+    }
+    await flyBatch(inward, 28)
+    if (signal.aborted) return
+    const outward: Flight[] = []
+    for (let s = 0; s < ev.after.length; s++) {
+      const free = Math.max(0, ev.after[s] - (ev.pocketed[s] ? 1 : 0))
+      const n = Math.min(3, free)
+      const to = center(seatAnchor(s))
+      for (let i = 0; i < n; i++) outward.push({ from: centerPt, to, art: 'back', reveal: false, angle: i * 12 - 12 })
+    }
+    await flyBatch(outward, 28)
+  } finally {
+    spin.cancel()
+    burst.remove()
+  }
+}
 // Both local and shared games play the same event in this seat's coordinates.
 export async function playEvent(ev: EventView, signal: AbortSignal) {
-  const { player, recipient, cards, drawn } = ev
+  const { player, recipient, cards, drawn, vortex } = ev
   if (!recipient && drawn.length) prepareFaces(drawn)
   let extra: HTMLElement | undefined
   let hidden: HTMLElement | undefined
@@ -232,21 +318,24 @@ export async function playEvent(ev: EventView, signal: AbortSignal) {
         animate($('discard'), [{ scale: '1' }, { scale: '1.035', offset: 0.45 }, { scale: '1' }], 185)
       }
     }
-    if (!drawn.length) return
-    const fan = recipient ? seatCards(recipient) : []
-    const handRect = $('hand').getBoundingClientRect()
-    const destination = recipient
-      ? fan[Math.floor(fan.length / 2)] || $('p' + recipient)
-      : [...$('hand').children].findLast((el) => {
-          const rect = el.getBoundingClientRect()
-          return rect.left >= handRect.left && rect.right <= handRect.right
-        }) || $('hand').firstElementChild
-    if (!destination) return
-    const from = center($('deck')),
-      to = center(destination)
-    await flyBatch(
-      drawn.map((c) => ({ from, to, art: recipient ? 'back' : c!.file, reveal: !recipient, angle: 0 })),
-    )
+    if (drawn.length) {
+      const fan = recipient ? seatCards(recipient) : []
+      const handRect = $('hand').getBoundingClientRect()
+      const destination = recipient
+        ? fan[Math.floor(fan.length / 2)] || $('p' + recipient)
+        : [...$('hand').children].findLast((el) => {
+            const rect = el.getBoundingClientRect()
+            return rect.left >= handRect.left && rect.right <= handRect.right
+          }) || $('hand').firstElementChild
+      if (destination) {
+        const from = center($('deck')),
+          to = center(destination)
+        await flyBatch(
+          drawn.map((c) => ({ from, to, art: recipient ? 'back' : c!.file, reveal: !recipient, angle: 0 })),
+        )
+      }
+    }
+    if (vortex && !signal.aborted) await playVortex(vortex, signal)
   } finally {
     extra?.remove()
     hidden?.classList.remove('played')

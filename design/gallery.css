@@ -25,6 +25,9 @@ html.deck-open{scrollbar-gutter:stable}
 .dv-head img{width:44px;transform:rotate(-5deg);filter:drop-shadow(0 2px var(--ink))}
 .dv-head h1,.dv-name{font-weight:900;line-height:1.08;letter-spacing:-.035em;margin:0}
 .dv-head h1{font-size:clamp(1.35rem,3cqw,1.93rem)}
+.dv-decks{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:var(--paper);border:2px solid var(--ink);box-shadow:0 2px var(--ink)}
+.dv-decks button{min-height:30px;padding:0 12px;border-radius:999px;font-size:.88rem;font-weight:820}
+.dv-decks button[aria-pressed=true]{background:#6b2ec4;color:var(--paper)}
 .dv-total{margin-left:auto;font-weight:720;font-size:1rem;display:flex;align-items:center;gap:.7em}
 .dv-head .dv-close,.dv-detail span{width:41px;height:41px;border-radius:50%;background:var(--paper);border:2.5px solid var(--ink);box-shadow:0 3px var(--ink);margin-left:10px}
 .dv-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#aa9673 #ede2c7;scrollbar-width:thin}
@@ -105,6 +108,7 @@ html.deck-open{scrollbar-gutter:stable}
   .dv-head{--head:54px;padding:9px 14px;gap:9px}
   .dv-head img{width:32px}
   .dv-head h1{font-size:clamp(1.1rem,5.15cqw,1.48rem)}
+  .dv-decks button{min-height:26px;padding:0 9px;font-size:.78rem}
   .dv-head .dv-close{width:35px;height:35px;margin-left:auto}
   .dv-total{display:none}
   .dv-layout{display:block;max-width:520px;margin:auto}

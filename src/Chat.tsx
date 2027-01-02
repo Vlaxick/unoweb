@@ -81,7 +81,16 @@ export function Chat() {
   return (
     <>
       <div id="cameo" role="status" hidden={!remark}>
-        <img src="assets/brand/vzhyk.svg" alt="Вжик" />
+        <img
+          src={
+            s.deckId === 'vyr'
+              ? s.table?.vortex?.armed
+                ? 'assets/brand/vzhyk-goggles.svg'
+                : 'assets/brand/vzhyk-vyr.svg'
+              : 'assets/brand/vzhyk.svg'
+          }
+          alt="Вжик"
+        />
         <span>{remark}</span>
       </div>
       <div id="messages" aria-live="polite">

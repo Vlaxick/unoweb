@@ -1,6 +1,6 @@
-import { round, move, botMove, deckById } from './game'
+import { round, move, botMove, botChoice, deckById } from './game'
 import { demo, lifetime } from './model'
-import type { Profile, Room, Snapshot, Request, Info, Player } from './model'
+import type { Profile, Room, Snapshot, Request, Info, Player, EventView } from './model'
 
 export interface Repository {
   read(code: string): Promise<Room | null>
@@ -37,11 +37,45 @@ export function info(r: Room): Info {
         : '',
   }
 }
+export function resolveDeck(r: Room): string {
+  const counts = new Map<string, number>()
+  for (const p of r.players) {
+    if (!p.bot && p.vote) counts.set(p.vote, (counts.get(p.vote) ?? 0) + 1)
+  }
+  if (!counts.size) return r.deckId
+  const max = Math.max(...counts.values())
+  const winners = [...counts.entries()].filter(([, n]) => n === max).map(([id]) => id)
+  if (winners.length === 1) return winners[0]
+  const hostVote = r.players.find((p) => p.key === r.owner)?.vote
+  if (hostVote && winners.includes(hostVote)) return hostVote
+  return winners.includes(r.deckId) ? r.deckId : winners[0]
+}
 export function view(r: Room, key: string): Snapshot {
   const me = r.players.findIndex((p) => p.key === key && !p.bot)
   if (me < 0) throw Error('Твоє місце вже недоступне.')
   const { code, capacity, version, deal, practice, deckId, match: m, last } = r
-  const players = r.players.map(({ name, face, bot }): Player => ({ name, face, bot }))
+  const players = r.players.map(({ name, face, bot, vote }): Player => (vote ? { name, face, bot, vote } : { name, face, bot }))
+  const lastView: EventView | null = last
+    ? {
+        ...last,
+        drawn: last.drawn.map((c) => (last.recipient === me ? c : null)),
+        ...(last.vortex
+          ? {
+              vortex:
+                last.vortex.kind === 'carousel'
+                  ? {
+                      kind: 'carousel',
+                      transfers: last.vortex.transfers.map((t) => ({
+                        from: t.from,
+                        to: t.to,
+                        card: t.to === me || t.from === me ? t.card : null,
+                      })),
+                    }
+                  : last.vortex,
+            }
+          : {}),
+      }
+    : null
   return {
     code,
     capacity,
@@ -63,9 +97,21 @@ export function view(r: Room, key: string): Snapshot {
           turn: m.turn,
           dir: m.dir,
           winner: m.winner,
+          ...(m.vortex
+            ? {
+                vortex: {
+                  charge: m.vortex.charge,
+                  threshold: m.vortex.threshold,
+                  count: m.vortex.count,
+                  armed: m.vortex.armed,
+                  pocket: m.vortex.pockets[me],
+                  pocketed: m.vortex.pockets.map((id) => id !== null),
+                },
+              }
+            : {}),
         }
       : null,
-    last: last ? { ...last, drawn: last.drawn.map((c) => (last.recipient === me ? c : null)) } : null,
+    last: lastView,
   }
 }
 export type Command = Request | { type: 'auto'; code: string; version: number }
@@ -100,7 +146,7 @@ export async function execute(repo: Repository, key: string, q: Command): Promis
         match: null,
         last: null,
         until: Date.now() + lifetime,
-        players: [{ ...profile(q.profile), key, bot: false }],
+        players: [{ ...profile(q.profile), key, bot: false, vote: deckId }],
       }
       if (practice) {
         r.players.unshift(bot(r))
@@ -120,8 +166,10 @@ export async function execute(repo: Repository, key: string, q: Command): Promis
     if (!auto && (!Array.isArray(q.ids) || q.ids.length > m.hands[m.turn].length))
       throw Error('Неможливий хід')
     const cards = auto ? botMove(m) : q.ids.map((id) => m.hands[m.turn].find((c) => c.id === id)!)
-    const color = auto ? m.hands[m.turn].find((c) => c.suit)?.suit || deckById(r.deckId).suits[0] : q.color
-    r.last = move(m, cards, color)
+    const choice = auto
+      ? botChoice(m, cards)
+      : { color: q.color, pocket: q.pocket, target: q.target }
+    r.last = move(m, cards, choice)
   } else {
     r.last = null
     if (q.type === 'join') {
@@ -141,6 +189,12 @@ export async function execute(repo: Repository, key: string, q: Command): Promis
           r.players[i] = { ...bot(r), face }
         } else r.players.splice(i, 1)
         if (r.owner === key) r.owner = r.players.find((p) => !p.bot)?.key || ''
+        if (!r.match) r.deckId = resolveDeck(r)
+      } else if (q.type === 'vote') {
+        if (r.match) throw Error('Голосування недоступне під час гри.')
+        deckById(q.deckId)
+        r.players[i].vote = q.deckId
+        r.deckId = resolveDeck(r)
       } else {
         if (r.owner !== key) throw Error('Це може зробити лише ведучий.')
         if (q.type === 'back') r.match = null
@@ -166,5 +220,13 @@ export function botDelay(r: Room) {
   if (!m || !r.owner || m.winner !== null || !r.players[m.turn].bot) return 0
   const ev = r.last
   const time = (n: number) => (n ? 330 + (n - 1) * 105 : 0)
-  return 1350 + (r.version === r.deal ? 3900 : ev ? time(ev.cards.length) + time(ev.drawn.length) : 0)
+  const extra =
+    ev?.vortex?.kind === 'vortex'
+      ? 950
+      : ev?.vortex?.kind === 'carousel' || ev?.vortex?.kind === 'swap'
+        ? 500
+        : ev?.vortex?.kind === 'calm'
+          ? 350
+          : 0
+  return 1350 + (r.version === r.deal ? 3900 : ev ? time(ev.cards.length) + time(ev.drawn.length) + extra : 0)
 }

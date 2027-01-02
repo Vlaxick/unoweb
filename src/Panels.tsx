@@ -1,7 +1,21 @@
 import { useLayoutEffect } from 'react'
 import { motion } from 'motion/react'
-import { topCard } from '../shared/game'
-import { activeDeck, close, colors, get, home, img, label, manage, play, set, start, useGame } from './store'
+import { decks, topCard } from '../shared/game'
+import { eligibleSwapTargets } from '../shared/vyr'
+import {
+  activeDeck,
+  close,
+  colors,
+  get,
+  home,
+  img,
+  label,
+  manage,
+  play,
+  set,
+  start,
+  useGame,
+} from './store'
 import { Avatar, Icon } from './Art'
 import { Entry } from './Lobby'
 import { Dot } from './Table'
@@ -15,15 +29,24 @@ export function sound() {
 }
 function Prism() {
   const { current, selected } = useGame()
+  const card = selected.at(-1)!
+  const prompt =
+    card?.kind === 'storm'
+      ? 'Обери колір — Смерч заповнить шкалу Виру!'
+      : card?.kind === 'calm'
+        ? current!.table!.vortex?.armed
+          ? 'Обери колір — Штиль зупинить Вир!'
+          : 'Обери колір — Штиль обнулить шкалу.'
+        : 'Яким кольором ходитиме наступний гравець?'
   return (
     <>
       <div className="prism-lead">
-        <img className="card" alt="Призма" src={img('prism')} />
-        <p>Яким кольором ходитиме наступний гравець?</p>
+        <img className="card" alt={label(card)} src={img(card.file)} />
+        <p>{prompt}</p>
       </div>
       <div className="colors">
         {activeDeck().suits.map((s, i) => {
-          const count = current!.table!.hand.filter((c) => c.suit === s).length
+          const count = current!.table!.hand.filter((c) => c.suit === s && !selected.includes(c)).length
           const noun = new Intl.PluralRules('uk').select(count)
           const detail = count
             ? count + ' ' + (noun === 'one' ? 'карта' : noun === 'few' ? 'карти' : 'карт') + ' в руці'
@@ -34,7 +57,7 @@ function Prism() {
               data-do={s}
               aria-label={colors[i]}
               aria-description={detail}
-              onClick={() => play(selected, s)}
+              onClick={() => play(selected, { color: s })}
             >
               <svg className="flow" aria-hidden viewBox="0 0 200 120" preserveAspectRatio="none">
                 {[88, 39, 18].map((w) => (
@@ -59,6 +82,83 @@ function Prism() {
         })}
       </div>
     </>
+  )
+}
+function PocketPicker() {
+  const { current, selected } = useGame()
+  const t = current!.table!
+  const remaining = t.hand.filter((c) => !selected.includes(c))
+  const currentPocket = t.vortex?.pocket
+  return (
+    <div className="picker-body">
+      <p className="picker-lead">
+        Обери одну карту, яку Вжик сховає від обмінів і Виру. Її все одно можна зіграти.
+      </p>
+      <div className="pocket-grid" role="group" aria-label="Карти для Кишені">
+        {remaining.map((c) => (
+          <button
+            key={c.id}
+            className={'pocket-option' + (currentPocket === c.id ? ' saved' : '')}
+            onClick={() => play(selected, { pocket: c.id })}
+            aria-label={label(c) + (currentPocket === c.id ? ' (вже захищена)' : '')}
+          >
+            <img className="card" src={img(c.file)} alt="" />
+            {currentPocket === c.id && (
+              <span className="pocket-badge">
+                <Icon name="shield" />
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+      <button className="secondary" onClick={() => play(selected, {})}>
+        Зіграти без захисту
+      </button>
+    </div>
+  )
+}
+function SwapPicker() {
+  const { current, selected } = useGame()
+  const s = current!,
+    t = s.table!
+  const eligible = eligibleSwapTargets(t, s.me, selected)
+  const myFree = t.hand.filter((c) => !selected.includes(c) && c.id !== t.vortex?.pocket).length
+  return (
+    <div className="picker-body">
+      <p className="picker-lead">
+        У тебе вільних карт: <b>{myFree}</b>. Можна обмінятися з тим, у кого різниця не більша за 2.
+      </p>
+      <div className="swap-list" role="group" aria-label="Вибір суперника для обміну">
+        {s.players.map((p, i) => {
+          if (i === s.me) return null
+          const hasPocket = !!t.vortex?.pocketed[i]
+          const theirFree = t.counts[i] - (hasPocket ? 1 : 0)
+          const ok = eligible.includes(i)
+          return (
+            <button
+              key={i}
+              className="swap-row"
+              disabled={!ok}
+              onClick={() => play(selected, { target: i })}
+            >
+              <Avatar face={p.face} />
+              <div className="swap-info">
+                <b>{p.name}</b>
+                <small>
+                  Вільних: {theirFree}
+                  {hasPocket ? ' · +1 у Кишені' : ''}
+                  {!ok ? (theirFree < 1 ? ' · нема вільних' : ' · різниця > 2') : ''}
+                </small>
+              </div>
+              <span className="swap-action">{ok ? <Icon name="swap" /> : '—'}</span>
+            </button>
+          )
+        })}
+      </div>
+      <button className="secondary" onClick={() => play(selected, {})}>
+        Зіграти без обміну
+      </button>
+    </div>
   )
 }
 function Controls() {
@@ -86,7 +186,10 @@ function Result() {
     <>
       <div className="finish-art" aria-hidden>
         <svg className="finish-stripe" viewBox="0 0 480 124" preserveAspectRatio="none">
-          {['#18162e', '#ffefd2', '#f2392b', '#ffcc26', '#07ba78', '#118aff', '#18162e'].map((color, i) => (
+          {(s.deckId === 'vyr'
+            ? ['#18162e', '#ffefd2', '#7a2ee0', '#e63ca8', '#25bce8', '#ffcc26', '#18162e']
+            : ['#18162e', '#ffefd2', '#f2392b', '#ffcc26', '#07ba78', '#118aff', '#18162e']
+          ).map((color, i) => (
             <path
               key={i}
               d="M-10 13 Q110 105 240 53 T490 70"
@@ -161,7 +264,23 @@ function Result() {
 }
 function Settings() {
   const g = useGame(),
-    s = g.current
+    s = g.current,
+    vyr = (s?.deckId ?? g.deckId) === 'vyr'
+  const sceneLabels = vyr
+    ? [
+        'Початкова сцена (4/6)',
+        'Перетасувати карти',
+        'За крок до Виру (5/6)',
+        'Довга рука · 16 карт',
+        'Відповідь на Вир',
+      ]
+    : [
+        'Початкова сцена',
+        'Перетасувати карти',
+        'Чотири сімки',
+        'Довга рука · 16 карт',
+        'Спробувати добір',
+      ]
   return (
     <>
       {s?.table && s.code && <Controls />}
@@ -188,20 +307,27 @@ function Settings() {
       </label>
       {s?.table && !s.code ? (
         <>
+          <div className="deck-switch-wrap">
+            <b>Колода</b>
+            <div className="deck-toggle" role="group" aria-label="Вибір колоди">
+              {Array.from(decks.values(), (d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  aria-pressed={s.deckId === d.id}
+                  onClick={() => start('intro', d.id)}
+                >
+                  {d.name}
+                </button>
+              ))}
+            </div>
+          </div>
           <p>
             <b>Почати нову роздачу</b>
           </p>
           {(['intro', 'shuffle', 'sevens', 'long', 'draw'] as const).map((scene, i) => (
             <button key={scene} className={i ? 'secondary' : 'primary'} onClick={() => start(scene)}>
-              {
-                [
-                  'Початкова сцена',
-                  'Перетасувати карти',
-                  'Чотири сімки',
-                  'Довга рука · 16 карт',
-                  'Спробувати добір',
-                ][i]
-              }
+              {sceneLabels[i]}
             </button>
           ))}
         </>
@@ -234,6 +360,8 @@ export function Panel() {
     leave: s?.code ? 'Вийти з кімнати?' : 'Залишити гру?',
     profile: 'Твій профіль',
     prism: 'Обери колір',
+    pocket: 'Сховати в Кишеню',
+    swap: 'Підміна карт',
     prefs: 'Налаштування',
     end: outcome === 'draw' ? 'Нічия!' : outcome === 'win' ? 'Твоя перемога!' : 'Поразка!',
   }
@@ -276,6 +404,8 @@ export function Panel() {
           {(entry || mode === 'profile') && <Entry />}
           {mode === 'prefs' && <Settings />}
           {mode === 'prism' && <Prism />}
+          {mode === 'pocket' && <PocketPicker />}
+          {mode === 'swap' && <SwapPicker />}
           {end && <Result />}
           {mode === 'leave' && (
             <>
@@ -297,11 +427,16 @@ export function Panel() {
           {mode === 'rules' && (
             <div className="rules">
               <p>
-                <b>Скинь усі карти першим!</b> На старті кожен отримує {activeDeck().handSize} карт.
+                <b>Скинь усі карти першим!</b> Колода «{activeDeck().name}» — на старті кожен отримує{' '}
+                {activeDeck().handSize} карт.
               </p>
               <p>{activeDeck().rules.play}</p>
               <p>{activeDeck().rules.draw}</p>
-              <div className="rule-icons">
+              <div
+                className={
+                  'rule-icons' + (activeDeck().rules.actions.length > 4 ? ' six' : '')
+                }
+              >
                 {activeDeck().rules.actions.map(([k, n]) => (
                   <div key={k}>
                     <img src={img(k)} alt="" />

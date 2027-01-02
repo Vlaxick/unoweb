@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState, useRef, type PointerEvent } from 'react'
-import { defaultDeck } from '../shared/game'
+import { decks, defaultDeck } from '../shared/game'
 const colors: Record<string, string[]> = {
   red: ['Червона', 'коло'],
   blue: ['Синя', 'ромб'],
@@ -32,8 +32,8 @@ function motion() {
   return !matchMedia('(prefers-reduced-motion:reduce)').matches && !document.body.classList.contains('still')
 }
 export function Viewer({
-  deck = defaultDeck,
-  initial = deck.id === 'wave' ? 'red-7' : deck.cards[0].file,
+  deck: initialDeck = defaultDeck,
+  initial,
   onClose,
 }: {
   deck?: typeof defaultDeck
@@ -43,15 +43,25 @@ export function Viewer({
   const dialog = useRef<HTMLDialogElement>(null),
     zoom = useRef<HTMLDialogElement>(null),
     card = useRef<HTMLButtonElement>(null)
-  const first = deck.cards.find((c) => c.file === initial)!
+  const [deck, setViewerDeck] = useState(initialDeck)
+  const startFile = initial || (deck.id === 'wave' ? 'red-7' : deck.preview || deck.cards[0].file)
+  const first = deck.cards.find((c) => c.file === startFile) || deck.cards[0]
   const [suit, color] = useState(first.suit || 'red'),
     [kind, choose] = useState(first.kind),
     [back, flip] = useState(false)
   const { kinds, actions } = deck
+  const isWild = (k: string) => !deck.cards.find((c) => c.kind === k)?.suit
   const file = (k: string) =>
     deck.art + deck.cards.find((c) => c.kind === k && (!c.suit || c.suit === suit))!.file + '.webp'
-  const label = (k: string) => (k === 'prism' ? 'Призма' : colors[suit][0] + ' · ' + (actions[k]?.[0] || k))
+  const label = (k: string) => (isWild(k) ? actions[k]?.[0] || k : colors[suit][0] + ' · ' + (actions[k]?.[0] || k))
   const title = actions[kind]?.[0] || colors[suit][0] + ' ' + numbers[Number(kind) - 1]
+  function switchDeck(nextDeck: typeof defaultDeck) {
+    setViewerDeck(nextDeck)
+    const target = nextDeck.cards.find((c) => c.file === (nextDeck.preview || 'red-7')) || nextDeck.cards[0]
+    color(target.suit || 'red')
+    choose(target.kind)
+    flip(false)
+  }
   const hint = back
     ? 'Усі карти мають однаковий малюнок на звороті.'
     : actions[kind]?.[1] ||
@@ -112,6 +122,13 @@ export function Viewer({
       <div className="dv-head">
         <img src="/assets/brand/card.svg" alt="" />
         <h1 id="deck-name">Колода «{deck.name}»</h1>
+        <div className="dv-decks" role="group" aria-label="Колоди">
+          {Array.from(decks.values(), (d) => (
+            <button key={d.id} type="button" aria-pressed={deck.id === d.id} onClick={() => switchDeck(d)}>
+              {d.name}
+            </button>
+          ))}
+        </div>
         <span className="dv-total">
           {deck.cards.length} карти <b>✦</b> {deck.suits.length} кольори
         </span>
@@ -198,7 +215,7 @@ export function Viewer({
                   value={k}
                   aria-label={colors[k][0]}
                   aria-pressed={suit === k}
-                  onClick={() => select(kind === 'prism' ? '7' : kind, k)}
+                  onClick={() => select(isWild(kind) ? '7' : kind, k)}
                 >
                   <i />
                   <span>{colors[k][0]}</span>

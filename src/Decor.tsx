@@ -1,32 +1,54 @@
-export function Decor() {
+export function Decor({ deckId = 'wave' }: { deckId?: string }) {
+  const vyr = deckId === 'vyr'
+  const ribbonColors = vyr
+    ? ['#18162e', '#fff6dd', '#7a2ee0', '#e63ca8', '#25bce8', '#ffcf39', '#4a1b96', '#1c0f3f']
+    : ['#18162e', '#fff6dd', '#f23b27', '#ff9026', '#ffcf39', '#00a770', '#1878eb', '#302479']
+  const widths = [143, 134, 119, 101, 82, 63, 42, 19]
+  const offsets = [0, 0, 0, 9, 18, 28, 38, 49]
   return (
     <div className="decor" aria-hidden="true">
       <div className="sunburst"></div>
       <svg className="shore" viewBox="0 0 1440 80" preserveAspectRatio="none">
-        <path d="M-8 -5H1448V42C1020 152 515-55-8 52Z" fill="#ffcf39" stroke="#18162e" strokeWidth="6" />
+        <path
+          d="M-8 -5H1448V42C1020 152 515-55-8 52Z"
+          fill={vyr ? '#c8b3ff' : '#ffcf39'}
+          stroke="#18162e"
+          strokeWidth="6"
+        />
       </svg>
       <svg className="ribbon" viewBox="0 0 1440 500" preserveAspectRatio="none">
         <defs>
           <path id="sweep" d="M-80 325C277 22 607 540 990 319S1371 171 1550 40" />
         </defs>
         <g fill="none">
-          <use href="#sweep" stroke="#18162e" strokeWidth="143" />
-          <use href="#sweep" stroke="#fff6dd" strokeWidth="134" />
-          <use href="#sweep" stroke="#f23b27" strokeWidth="119" />
-          <use href="#sweep" stroke="#ff9026" strokeWidth="101" y="9" />
-          <use href="#sweep" stroke="#ffcf39" strokeWidth="82" y="18" />
-          <use href="#sweep" stroke="#00a770" strokeWidth="63" y="28" />
-          <use href="#sweep" stroke="#1878eb" strokeWidth="42" y="38" />
-          <use href="#sweep" stroke="#302479" strokeWidth="19" y="49" />
+          {ribbonColors.map((stroke, i) => (
+            <use key={i} href="#sweep" stroke={stroke} strokeWidth={widths[i]} y={offsets[i]} />
+          ))}
         </g>
       </svg>
       <div className="scatter west">
-        <img className="cut lower" src="assets/decks/pererva/yellow-boost.webp" alt="" />
-        <img className="cut upper" src="assets/decks/pererva/red-7.webp" alt="" />
+        <img
+          className="cut lower"
+          src={vyr ? 'assets/decks/vyr/yellow-carousel.webp' : 'assets/decks/pererva/yellow-boost.webp'}
+          alt=""
+        />
+        <img
+          className="cut upper"
+          src={vyr ? 'assets/decks/vyr/storm.webp' : 'assets/decks/pererva/red-7.webp'}
+          alt=""
+        />
       </div>
       <div className="scatter east">
-        <img className="cut lower" src="assets/decks/pererva/green-reverse.webp" alt="" />
-        <img className="cut upper" src="assets/decks/pererva/blue-plus2.webp" alt="" />
+        <img
+          className="cut lower"
+          src={vyr ? 'assets/decks/vyr/green-pocket.webp' : 'assets/decks/pererva/green-reverse.webp'}
+          alt=""
+        />
+        <img
+          className="cut upper"
+          src={vyr ? 'assets/decks/vyr/blue-magnet.webp' : 'assets/decks/pererva/blue-plus2.webp'}
+          alt=""
+        />
       </div>
       <svg className="glints" viewBox="0 0 1400 800" preserveAspectRatio="none">
         <defs>
@@ -51,9 +73,27 @@ export function Decor() {
     </div>
   )
 }
-export function Rail() {
+export function Rail({ deckId = 'wave' }: { deckId?: string }) {
   return (
     <div className="rail" aria-hidden="true">
+      {deckId === 'vyr' && (
+        <svg className="vortex-swirl" viewBox="0 0 600 600" fill="none" stroke="currentColor">
+          <circle cx="300" cy="300" r="248" strokeWidth="3" strokeDasharray="24 18" />
+          <circle cx="300" cy="300" r="192" strokeWidth="2.5" strokeDasharray="16 20" />
+          <path
+            d="M300 300c0-26 32-26 32 0 0 44-64 44-64-4 0-66 96-66 96 6 0 88-128 88-128-8 0-112 162-112 162 10"
+            strokeWidth="7"
+            strokeLinecap="round"
+            opacity=".55"
+          />
+          <path
+            d="M300 300c0 26-32 26-32 0 0-44 64-44 64 4 0 66-96 66-96-6 0-88 128-88 128 8"
+            strokeWidth="4"
+            strokeLinecap="round"
+            opacity=".38"
+          />
+        </svg>
+      )}
       <svg className="table-marks" viewBox="0 0 1000 500" preserveAspectRatio="none">
         <g fill="currentColor">
           <use href="#spark" transform="translate(275 140) scale(.56)" />

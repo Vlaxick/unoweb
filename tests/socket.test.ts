@@ -76,5 +76,22 @@ test(
     assert.equal(resume.me, 1)
     assert.equal(resume.version, start.version + 1)
     assert.deepEqual(resume.table?.hand.slice(0, 6), other.table?.hand)
+
+    // Vote for Vyr deck and start a second deal across both live Socket.IO clients.
+    const c = connect('a'),
+      d = connect('b')
+    const room2 = await send(c, {
+      type: 'create',
+      deckId: 'wave',
+      capacity: 2,
+      profile: { name: 'Іра', face: 2 },
+    })
+    await send(d, { type: 'join', code: room2.code, profile: { name: 'Лев', face: 3 } })
+    const voted = await send(c, { type: 'vote', code: room2.code, deckId: 'vyr' })
+    assert.equal(voted.deckId, 'vyr')
+    const vyrStart = await send(c, { type: 'start', code: room2.code })
+    assert.equal(vyrStart.deckId, 'vyr')
+    assert.equal(vyrStart.table?.hand.length, 7)
+    assert.equal(vyrStart.table?.vortex?.threshold, 4)
   },
 )

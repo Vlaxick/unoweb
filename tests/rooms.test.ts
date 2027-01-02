@@ -124,3 +124,36 @@ test('hide the cards drawn by a rival', async () => {
   assert.deepEqual(view(r, 'a').last?.drawn, [null, null])
   assert.deepEqual(view(r, 'b').last?.drawn, m.hands[1].slice(-2))
 })
+test('lobby deck voting uses majority, breaks ties to host, recalculates on leave and guards pocket privacy', async () => {
+  const repo = memory()
+  const { code } = await execute(repo, 'a', { ...create, deckId: 'wave', capacity: 4 })
+  await execute(repo, 'b', { type: 'join', code, profile: guest })
+  await execute(repo, 'c', { type: 'join', code, profile: { name: 'Макс', face: 2 } })
+
+  // Tie (a: wave, b: vyr) -> host 'a' wins!
+  let r = await execute(repo, 'b', { type: 'vote', code, deckId: 'vyr' })
+  assert.equal(r.deckId, 'wave')
+
+  // Majority (a: wave, b: vyr, c: vyr) -> vyr wins!
+  r = await execute(repo, 'c', { type: 'vote', code, deckId: 'vyr' })
+  assert.equal(r.deckId, 'vyr')
+
+  // Host leaves -> b becomes host, majority still vyr; b switches to wave -> tie, b (new host) wins!
+  await execute(repo, 'a', { type: 'leave', code })
+  r = await execute(repo, 'b', { type: 'vote', code, deckId: 'wave' })
+  assert.equal(r.deckId, 'wave')
+  await execute(repo, 'b', { type: 'vote', code, deckId: 'vyr' })
+
+  // Start deals the voted Vyr deck (7 cards each) and blocks voting during play.
+  r = await execute(repo, 'b', { type: 'start', code })
+  assert.equal(r.deckId, 'vyr')
+  assert.ok(r.match!.hands.every((h) => h.length === 7))
+  await assert.rejects(execute(repo, 'b', { type: 'vote', code, deckId: 'wave' }))
+
+  // Pocket privacy: only owner sees card id; rival only sees boolean flag.
+  const secretCard = r.match!.hands[0][0]
+  r.match!.vortex!.pockets[0] = secretCard.id
+  assert.equal(view(r, 'b').table?.vortex?.pocket, secretCard.id)
+  assert.equal(view(r, 'c').table?.vortex?.pocket, null)
+  assert.deepEqual(view(r, 'c').table?.vortex?.pocketed, [true, false])
+})

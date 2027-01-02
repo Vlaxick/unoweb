@@ -32,7 +32,8 @@ function keys(e: KeyboardEvent) {
 export function Game() {
   const g = useGame(),
     s = g.current,
-    p = g.profile
+    p = g.profile,
+    deckId = s?.deckId ?? g.deckId
   const [gallery, show] = useState(false)
   useEffect(() => {
     document.addEventListener('keydown', keys)
@@ -48,10 +49,10 @@ export function Game() {
   return (
     <>
       <div className={styles.viewport}>
-        <main id="board" data-view={s?.table ? 'play' : s ? 'room' : 'home'}>
-          <Decor />
+        <main id="board" data-view={s?.table ? 'play' : s ? 'room' : 'home'} data-deck={deckId}>
+          <Decor deckId={deckId} />
           {!s ? <Welcome gallery={() => show(true)} /> : !s.table ? <Room /> : null}
-          <Rail />
+          <Rail deckId={deckId} />
           <header>
             <button id="profile" aria-label="Змінити профіль" onClick={() => modal('profile')}>
               <Avatar face={p.face} />

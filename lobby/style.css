@@ -342,3 +342,90 @@ button.who.vacant{color:#085246;border-color:#7d9b7c}
   .lowernav .plain{min-height:32px}
 }
 body.still #board:not([data-view="play"]) *{transition:none}
+
+/* Deck toggle (Welcome & Settings), Create-Room card picker & Lobby voting */
+#board:not([data-view="play"])[data-deck="vyr"]{
+  background:radial-gradient(ellipse at 50% 43%,#7a32dc44 0%,#2b105a55 44%,#0e0521d9 110%),#241047 url(../table/cloth-vyr.webp) center/cover;
+}
+#board:not([data-view="play"])[data-deck="vyr"] .sunburst{
+  background:linear-gradient(0deg,#c8b3ff,transparent 25%),radial-gradient(ellipse at 50% 42%,#e5d8ff,transparent 66%),linear-gradient(140deg,#d8c6ff,#c0a6ff 62%,#9a77ff);
+}
+#board:not([data-view="play"])[data-deck="vyr"] .sunburst:after{
+  background:radial-gradient(circle,#7c46d4 25%,transparent 30%) 0 0/8px 8px;
+}
+
+.deck-toggle{
+  display:inline-flex;gap:4px;padding:4px;border-radius:999px;
+  background:var(--cream);border:2.5px solid var(--ink);box-shadow:0 3px var(--ink)
+}
+#modal .deck-toggle button,.deck-toggle button{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;margin:0;width:auto;
+  min-height:36px;padding:0 15px;border-radius:999px;
+  font-size:.95rem;font-weight:820;color:var(--ink);transition:background .15s ease,color .15s ease
+}
+.deck-toggle button .icon{width:1.05em;height:1.05em}
+#modal .deck-toggle button[aria-pressed="true"],.deck-toggle button[aria-pressed="true"]{
+  background:var(--gold);box-shadow:inset 0 2px #fff7,0 0 0 2px var(--ink)
+}
+.welcome-decks{margin-top:.2cqh}
+.welcome-decks button[aria-pressed="true"]{background:#6b2ec4;color:var(--cream)}
+#board[data-deck="wave"] .welcome-decks button[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
+
+/* Create room: 2-card visual deck selector */
+.deck-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:9px}
+.deck-card{position:relative;cursor:pointer;display:block}
+.deck-card input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.deck-card span{
+  display:flex;align-items:center;gap:10px;padding:8px 10px;
+  background:#fffdf4;border:2.5px solid var(--ink);border-radius:16px;
+  box-shadow:0 3px var(--ink);pointer-events:none;transition:translate .16s ease,background .16s ease
+}
+.deck-card img{width:38px;aspect-ratio:2/3;border-radius:5px;box-shadow:0 0 0 1.5px var(--ink);flex:none}
+.deck-card div{min-width:0;flex:1}
+.deck-card b{display:block;font-size:1rem;font-weight:860;line-height:1.1}
+.deck-card small{display:block;font-size:.76rem;font-weight:600;color:#5a5149;line-height:1.2;margin-top:2px}
+.deck-card .icon{
+  width:22px;height:22px;padding:2px;border-radius:50%;border:2px solid var(--ink);
+  background:var(--gold);color:var(--ink);scale:0;transition:scale .2s cubic-bezier(.2,.8,.3,1.4);flex:none
+}
+.deck-card input:checked+span{background:#fff0b8;translate:0 -2px;box-shadow:0 0 0 2.5px var(--gold),0 0 0 4.5px var(--ink),0 5px var(--ink)}
+.deck-card input:checked+span .icon{scale:1}
+.deck-card input:focus-visible+span{outline:3px solid #165dd9;outline-offset:4px}
+
+/* Waiting room: live deck voting */
+.deck-vote{margin:16px 0 0;padding:14px 0 0;border-top:2px dashed #cebd99}
+.deck-vote-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.deck-vote-head small{font-size:.82rem;color:#625946;font-weight:650}
+.deck-vote-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vote-card{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;text-align:left;
+  background:#fffdf4;border:2.5px solid var(--ink);border-radius:16px;color:var(--ink);
+  box-shadow:0 3px var(--ink);transition:translate .14s ease,background .14s ease
+}
+.vote-card.winning{background:#fff3c4}
+.vote-card.mine{box-shadow:0 0 0 2.5px #6b2ec4,0 0 0 4.5px var(--ink),0 5px var(--ink)}
+.vote-art{width:42px;aspect-ratio:2/3;border-radius:6px;box-shadow:0 0 0 1.8px var(--ink);flex:none}
+.vote-info{min-width:0;flex:1;display:grid;gap:3px}
+.vote-title{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.vote-title b{font-size:1.02rem;font-weight:880}
+.vote-win{
+  display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:999px;
+  background:var(--gold);border:1.5px solid var(--ink);font-size:.66rem;font-weight:850;white-space:nowrap
+}
+.vote-win .icon{width:11px;height:11px;stroke-width:2.6}
+.vote-info small{font-size:.76rem;color:#5f5548;font-weight:600;line-height:1.2}
+.vote-tally{display:flex;align-items:center;gap:6px;margin-top:2px}
+.vote-count{
+  min-width:22px;height:22px;padding:0 6px;border-radius:999px;display:grid;place-items:center;
+  background:var(--ink);color:var(--cream);font-size:.76rem;font-weight:850;font-variant-numeric:tabular-nums
+}
+.vote-faces{display:flex}
+.vote-faces .portrait{width:22px;height:22px;margin-left:-6px;border:1.8px solid var(--ink);box-shadow:none}
+.vote-faces .portrait:first-child{margin-left:0}
+@media(hover:hover){.vote-card:hover{translate:0 -2px}}
+
+@container(max-width:440px){
+  .deck-cards,.deck-vote-grid{grid-template-columns:1fr}
+  .deck-card span,.vote-card{padding:8px}
+  .deck-card img,.vote-art{width:34px}
+}

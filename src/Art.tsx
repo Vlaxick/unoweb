@@ -110,6 +110,11 @@ const icons: Record<string, string> = {
   copy: '<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v12h1"/>',
   share: '<path d="M9 14l6-6M6 10l-2 2a6 6 0 0 0 8 8l3-3m3-3 2-2a6 6 0 0 0-8-8l-3 3"/>',
   exit: '<path d="M11 3H4v18h7m4-14 5 5-5 5M8 12h12"/>',
+  shield: '<path d="M12 3 4 6v5c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6l-8-3Z"/>',
+  vortex:
+    '<path d="M12 12c0-2 2.5-2 2.5 0 0 3.5-5 3.5-5-.5 0-5.2 7.5-5.2 7.5.5 0 7-10 7-10-.5"/>',
+  swap: '<path d="M7 7h11m-3-3 3 3-3 3M17 17H6m3-3-3 3 3 3"/>',
+  crown: '<path d="M4 18 2.5 8l5 4L12 5l4.5 7 5-4L20 18Z"/>',
 }
 export function Icon({ name }: { name: string }) {
   return (

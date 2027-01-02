@@ -1,5 +1,5 @@
 import manifest from '../assets/decks/pererva/deck.json' with { type: 'json' }
-import type { Card, Deck, Move, Round } from './model'
+import type { Card, Deck, Move, MoveChoice, Round } from './model'
 import { draw } from './draw'
 const actions: Deck['actions'] = {
   boost: ['Ривок', 'Ходи ще раз. Немає ходу? Візьми одну карту.'],
@@ -29,7 +29,8 @@ function botMove(r: Round) {
   return best.length ? best : hand.filter((c) => c.kind === 'prism').slice(0, 1)
 }
 // Validate the complete move before mutating anything. Return events for the UI.
-function move(r: Round, cards: Card[], color?: string): Move {
+function move(r: Round, cards: Card[], choice?: MoveChoice): Move {
+  const color = choice?.color
   const player = r.turn,
     hand = r.hands[player],
     last = cards.at(-1)
@@ -79,6 +80,8 @@ export const wave: Deck = {
   },
   id: 'wave',
   name: manifest.name,
+  tagline: 'Класика · 92 карти',
+  preview: 'red-7',
   art: '/assets/decks/pererva/',
   handSize: 6,
   opening: (c) => +c.kind > 0,

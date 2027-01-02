@@ -17,13 +17,22 @@ import {
   set,
   useGame,
 } from './store'
-import { legal, topCard } from '../shared/game'
-import type { Snapshot } from '../shared/model'
+import { canAdd, legal, topCard } from '../shared/game'
+import { cardCharge, eligibleSwapTargets } from '../shared/vyr'
+import type { Snapshot, VortexView } from '../shared/model'
 import { $, animate, layout, playEvent, revealDraw } from './animation'
 
 export function Dot({ suit }: { suit: string }) {
   const color = ['#d62926', '#1359c7', '#00734d', '#df9800'][activeDeck().suits.indexOf(suit)]
   return <i aria-hidden className={'dot ' + suit} style={{ '--suit': color } as CSSProperties} />
+}
+function vortexStage(v?: VortexView) {
+  if (!v) return ''
+  if (v.count >= 2) return 'done'
+  if (v.armed) return 'armed'
+  if (v.charge >= v.threshold - 1) return 'critical'
+  if (v.charge >= v.threshold / 2) return 'watch'
+  return 'calm'
 }
 function Seat({ s, index }: { s: Snapshot; index: number }) {
   const p = s.players[index],
@@ -32,7 +41,8 @@ function Seat({ s, index }: { s: Snapshot; index: number }) {
     t = s.table!
   const count = t.counts[index],
     visible = Math.min(count, 7),
-    active = t.turn === index
+    active = t.turn === index,
+    hasPocket = !!t.vortex?.pocketed[index]
   const side = [
     '',
     '',
@@ -68,7 +78,13 @@ function Seat({ s, index }: { s: Snapshot; index: number }) {
       id={'p' + i}
       className={(i ? 'seat ' + side : '') + (active ? ' active' : '')}
       role="group"
-      aria-label={p.name + ', карт: ' + count + (active ? ', зараз ходить' : '')}
+      aria-label={
+        p.name +
+        ', карт: ' +
+        count +
+        (hasPocket ? ', є карта в Кишені' : '') +
+        (active ? ', зараз ходить' : '')
+      }
     >
       {!!i && (
         <div className="fan">
@@ -95,6 +111,11 @@ function Seat({ s, index }: { s: Snapshot; index: number }) {
       <div className="identity" ref={ref}>
         <Avatar face={p.face} />
         <span className="player-name">{p.name}</span>
+        {hasPocket && (
+          <span className="pocket-tag" title="Карта в Кишені" aria-label="Карта в Кишені">
+            <Icon name="shield" />
+          </span>
+        )}
         <span className={'count' + (count === 1 ? ' last' : '')} aria-label={'Карт: ' + count}>
           <Icon name="stack" />
           {count}
@@ -112,7 +133,9 @@ export function Table() {
     draw = !t.hand.some((c) => legal(t, c))
   const d = activeDeck(),
     last = selected.at(-1),
-    combo = selected.length > 1
+    combo = selected.length > 1,
+    v = t.vortex,
+    stage = vortexStage(v)
   const cards = sorted
     ? [...t.hand].sort(
         (a, b) =>
@@ -160,13 +183,74 @@ export function Table() {
         200,
       )
   }, [selected, pending])
+  useLayoutEffect(() => {
+    const board = $('board')
+    if (stage) board.dataset.vortexStage = stage
+    else delete board.dataset.vortexStage
+    return () => {
+      delete board.dataset.vortexStage
+    }
+  }, [stage])
+
   const action = pending?.last?.cards,
     show = !!last && !pending
+  const isMagnet = selected[0]?.kind === 'magnet'
+  const gain = s.deckId === 'vyr' && selected.length ? cardCharge(selected) : 0
+  const willArm =
+    !!v &&
+    v.count < 2 &&
+    !v.armed &&
+    last?.kind !== 'calm' &&
+    (last?.kind === 'storm' || (gain > 0 && v.charge + gain >= v.threshold))
+  const canSwapTargets = last?.kind === 'swap' && t.hand.length > 1 ? eligibleSwapTargets(t, s.me, selected) : []
+
+  let playLabel = 'Зіграти карту'
+  if (last && !last.suit) playLabel = 'Обрати колір'
+  else if (last?.kind === 'pocket' && t.hand.length > 1) playLabel = 'У Кишеню'
+  else if (last?.kind === 'swap' && t.hand.length > 1 && canSwapTargets.length) playLabel = 'Обрати суперника'
+  else if (isMagnet && combo) playLabel = 'Магніт + число'
+  else if (isMagnet) playLabel = 'Зіграти Магніт'
+  else if (combo) playLabel = 'Зіграти ' + selected.length + ' карти'
+
   return (
     <>
       <div className="rivals" data-count={s.players.length}>
         {s.players.map((_, i) => i !== s.me && <Seat key={i} s={s} index={i} />)}
       </div>
+      {v && (
+        <div
+          className="vortex-bar"
+          data-stage={stage}
+          role="status"
+          aria-label={
+            v.count >= 2
+              ? 'Шкала Виру погасла після двох перетасовок'
+              : v.armed
+                ? 'Вир запущено! Останній хід на відповідь.'
+                : `Шкала Виру: ${v.charge} із ${v.threshold}`
+          }
+        >
+          <img
+            src={stage === 'armed' ? 'assets/brand/vzhyk-goggles.svg' : 'assets/brand/vzhyk-vyr.svg'}
+            alt=""
+          />
+          <div className="vortex-body">
+            <div className="vortex-meta">
+              <b>{v.count >= 2 ? 'ВИР СТИХ' : v.count === 1 ? 'ВИР II' : 'ВИР'}</b>
+              <span>
+                {v.count >= 2 ? '2 / 2' : v.armed ? (mine ? 'Твій шанс!' : 'Останній хід!') : `${v.charge}/${v.threshold}`}
+              </span>
+            </div>
+            {v.count < 2 && (
+              <div className="vortex-pips" aria-hidden>
+                {Array.from({ length: v.threshold }, (_, i) => (
+                  <i key={i} className={i < v.charge ? 'on' : ''} />
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
       <section className="piles" aria-label="Колоди">
         <svg
           className="direction"
@@ -195,7 +279,7 @@ export function Table() {
             <img key={c.id} className="card" src={img(c.file)} alt={label(c)} />
           ))}
         </div>
-        <div id="colorTag" hidden={topCard(t).kind !== 'prism'}>
+        <div id="colorTag" hidden={!!topCard(t).suit}>
           <Dot suit={t.color} />
           {colorName(t.color)}
         </div>
@@ -205,15 +289,19 @@ export function Table() {
           {action ? (
             !action.length ? (
               'Добір'
+            ) : pending?.last?.vortex?.kind === 'vortex' ? (
+              'ВИР!'
+            ) : pending?.last?.vortex?.kind === 'calm' ? (
+              'Штиль!'
             ) : action.length > 1 ? (
-              action.length + ' карти'
+              action[0].kind === 'magnet' ? 'Магніт + ' + action[1].kind : action.length + ' карти'
             ) : (
               effect(action[0].kind)
             )
           ) : mine ? (
             <>
-              <Icon name={draw ? 'stack' : 'bolt'} />
-              {draw ? 'Візьми карту' : 'Твій хід'}
+              <Icon name={v?.armed ? 'vortex' : draw ? 'stack' : 'bolt'} />
+              {v?.armed ? (draw ? 'Добір → Вир!' : 'Відповідь на Вир!') : draw ? 'Візьми карту' : 'Твій хід'}
             </>
           ) : (
             'Ходить ' + s.players[t.turn].name
@@ -240,31 +328,43 @@ export function Table() {
             id="play"
             className="primary"
             onClick={() => play(selected)}
-            aria-haspopup={last?.kind === 'prism' ? 'dialog' : false}
+            aria-haspopup={
+              (last && !last.suit) ||
+              (last?.kind === 'pocket' && t.hand.length > 1) ||
+              (last?.kind === 'swap' && canSwapTargets.length > 0)
+                ? 'dialog'
+                : false
+            }
           >
-            {combo
-              ? 'Зіграти ' + selected.length + ' карти'
-              : last?.kind === 'prism'
-                ? 'Обрати колір'
-                : 'Зіграти карту'}
-            {combo && (
+            {playLabel}
+            {willArm ? (
+              <small className="charge-arm">⚡ Запустить Вир!</small>
+            ) : combo && last?.suit ? (
               <small>
-                Далі <Dot suit={last!.suit!} />
-                {colorName(last!.suit!).toLowerCase()}
+                Далі <Dot suit={last.suit} />
+                {colorName(last.suit).toLowerCase()}
+                {gain > 0 ? ` · +${gain}⚡` : ''}
               </small>
-            )}
+            ) : isMagnet ? (
+              <small>+2⚡ · або додай число</small>
+            ) : gain > 0 ? (
+              <small>+{gain}⚡ до шкали</small>
+            ) : null}
           </button>
         </div>
       </div>
       <div id="hand" aria-label="Твої карти" role="group">
         {cards.map((c) => {
           const chosen = selected.includes(c),
-            match = last && selected.every((a) => d.pair(a, c)),
+            inPocket = v?.pocket === c.id,
+            match = !!last && !chosen && canAdd(t, selected, c),
             ready = mine && legal(t, c) && !selected.some((a) => a.file === c.file)
           const hint = chosen
             ? 'Прибрати з ходу'
             : match
-              ? 'Додати до ходу'
+              ? isMagnet
+                ? 'Докласти до Магніта'
+                : 'Додати до ходу'
               : !mine
                 ? 'Зачекай свого ходу'
                 : !ready
@@ -279,10 +379,11 @@ export function Table() {
               className={
                 'held card ' +
                 (intro ? '' : 'settle ') +
+                (inPocket ? 'pocketed ' : '') +
                 (chosen ? 'chosen' : match ? 'match' : ready ? 'ready' : mine ? 'dim' : '')
               }
-              aria-label={label(c)}
-              title={label(c) + ' · ' + hint}
+              aria-label={label(c) + (inPocket ? ' (у Кишені)' : '')}
+              title={label(c) + (inPocket ? ' · Захищена в Кишені' : '') + ' · ' + hint}
               aria-description={hint}
               aria-pressed={chosen}
               onClick={(e) => {
@@ -296,6 +397,11 @@ export function Table() {
               }}
             >
               <img draggable={false} alt="" className="card" src={img(c.file)} />
+              {inPocket && (
+                <span className="pocket-pin" aria-hidden>
+                  <Icon name="shield" />
+                </span>
+              )}
             </button>
           )
         })}

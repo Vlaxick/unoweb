@@ -1,0 +1,308 @@
+{
+  "name": "Вир",
+  "width": 600,
+  "height": 900,
+  "back": "back.webp",
+  "faces": [
+    {
+      "suit": "red",
+      "kind": "1",
+      "file": "red-1.webp",
+      "copies": 2
+    },
+    {
+      "suit": "red",
+      "kind": "2",
+      "file": "red-2.webp",
+      "copies": 2
+    },
+    {
+      "suit": "red",
+      "kind": "3",
+      "file": "red-3.webp",
+      "copies": 2
+    },
+    {
+      "suit": "red",
+      "kind": "4",
+      "file": "red-4.webp",
+      "copies": 2
+    },
+    {
+      "suit": "red",
+      "kind": "5",
+      "file": "red-5.webp",
+      "copies": 2
+    },
+    {
+      "suit": "red",
+      "kind": "6",
+      "file": "red-6.webp",
+      "copies": 2
+    },
+    {
+      "suit": "red",
+      "kind": "7",
+      "file": "red-7.webp",
+      "copies": 2
+    },
+    {
+      "suit": "red",
+      "kind": "8",
+      "file": "red-8.webp",
+      "copies": 2
+    },
+    {
+      "suit": "red",
+      "kind": "magnet",
+      "file": "red-magnet.webp",
+      "copies": 2
+    },
+    {
+      "suit": "red",
+      "kind": "pocket",
+      "file": "red-pocket.webp",
+      "copies": 2
+    },
+    {
+      "suit": "red",
+      "kind": "carousel",
+      "file": "red-carousel.webp",
+      "copies": 2
+    },
+    {
+      "suit": "red",
+      "kind": "swap",
+      "file": "red-swap.webp",
+      "copies": 1
+    },
+    {
+      "suit": "blue",
+      "kind": "1",
+      "file": "blue-1.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "2",
+      "file": "blue-2.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "3",
+      "file": "blue-3.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "4",
+      "file": "blue-4.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "5",
+      "file": "blue-5.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "6",
+      "file": "blue-6.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "7",
+      "file": "blue-7.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "8",
+      "file": "blue-8.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "magnet",
+      "file": "blue-magnet.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "pocket",
+      "file": "blue-pocket.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "carousel",
+      "file": "blue-carousel.webp",
+      "copies": 2
+    },
+    {
+      "suit": "blue",
+      "kind": "swap",
+      "file": "blue-swap.webp",
+      "copies": 1
+    },
+    {
+      "suit": "green",
+      "kind": "1",
+      "file": "green-1.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "2",
+      "file": "green-2.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "3",
+      "file": "green-3.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "4",
+      "file": "green-4.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "5",
+      "file": "green-5.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "6",
+      "file": "green-6.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "7",
+      "file": "green-7.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "8",
+      "file": "green-8.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "magnet",
+      "file": "green-magnet.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "pocket",
+      "file": "green-pocket.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "carousel",
+      "file": "green-carousel.webp",
+      "copies": 2
+    },
+    {
+      "suit": "green",
+      "kind": "swap",
+      "file": "green-swap.webp",
+      "copies": 1
+    },
+    {
+      "suit": "yellow",
+      "kind": "1",
+      "file": "yellow-1.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "2",
+      "file": "yellow-2.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "3",
+      "file": "yellow-3.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "4",
+      "file": "yellow-4.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "5",
+      "file": "yellow-5.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "6",
+      "file": "yellow-6.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "7",
+      "file": "yellow-7.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "8",
+      "file": "yellow-8.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "magnet",
+      "file": "yellow-magnet.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "pocket",
+      "file": "yellow-pocket.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "carousel",
+      "file": "yellow-carousel.webp",
+      "copies": 2
+    },
+    {
+      "suit": "yellow",
+      "kind": "swap",
+      "file": "yellow-swap.webp",
+      "copies": 1
+    },
+    {
+      "suit": null,
+      "kind": "storm",
+      "file": "storm.webp",
+      "copies": 4
+    },
+    {
+      "suit": null,
+      "kind": "calm",
+      "file": "calm.webp",
+      "copies": 4
+    }
+  ]
+}
