@@ -1,0 +1,104 @@
+.panel {
+  position: absolute;
+  right: var(--edge);
+  bottom: calc(max(3.5cqh, env(safe-area-inset-bottom)) + clamp(54px, 7.6cqh, 76px));
+  z-index: 14;
+  width: min(348px, 100% - 2 * var(--edge));
+  max-height: calc(100% - 100px);
+  overflow: auto;
+  color: var(--ink);
+  background: var(--cream);
+  border-radius: 24px;
+  border: 3px solid;
+  transform-origin: 90% 100%;
+  box-shadow:
+    0 5px var(--ink),
+    0 14px 22px #07142180;
+  overscroll-behavior: contain;
+}
+.head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 10px 13px;
+  background: var(--gold);
+  border-bottom: 3px solid;
+  z-index: 1;
+}
+.head > svg {
+  width: 26px;
+  height: 26px;
+  rotate: -12deg;
+}
+.head strong {
+  font-size: 1.2rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.head button {
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  width: 33px;
+  height: 33px;
+  border: 2px solid;
+  border-radius: 50%;
+  background: var(--cream);
+  box-shadow: 0 2px;
+}
+.history:not(:empty) {
+  margin: 10px 14px 0;
+  max-height: min(18cqh, 86px);
+  overflow: auto;
+  font-size: 0.88rem;
+  font-weight: 620;
+  line-height: 1.7;
+  scrollbar-width: thin;
+}
+.history b {
+  color: #006348;
+  margin-right: 0.5em;
+  font-weight: 820;
+  overflow-wrap: anywhere;
+}
+.options,
+.emoji {
+  display: grid;
+  gap: 9px;
+  grid-template-columns: 1fr 1fr;
+  padding: 14px;
+}
+.options button {
+  font-size: clamp(0.82rem, 3.6cqw, 0.96rem);
+  font-weight: 770;
+  background: #fffdf3;
+  border-radius: 13px;
+  min-height: 44px;
+  border: 2px solid;
+  box-shadow: 0 2px var(--ink);
+}
+.emoji {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0;
+  padding: 6px 8px 8px;
+  background: #ffedc3;
+  border-top: 2px dashed #c19656;
+}
+.emoji button {
+  min-width: 0;
+  height: 44px;
+  font-size: clamp(1.38rem, 6.2cqw, 1.72rem);
+  border-radius: 12px;
+}
+.panel button:focus-visible {
+  outline-offset: 0;
+}
+.panel button:is(:hover, :focus-visible) {
+  background: var(--gold);
+}
+.panel button:active {
+  translate: 0 2px;
+  box-shadow: none;
+}
